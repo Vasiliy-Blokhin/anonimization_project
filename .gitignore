@@ -1,0 +1,12 @@
+.venv/
+.env
+
+.coverage
+*.pyc
+__pycache__/
+
+# журналы сервиса
+storage/
+
+# pytest
+.pytest_cache/

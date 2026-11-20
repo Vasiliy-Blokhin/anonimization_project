@@ -1,0 +1,726 @@
+/* Сервис обезличивания — клиентская логика (офлайн, без сборки). */
+"use strict";
+
+const state = {
+  projects: [],
+  activeSlug: localStorage.getItem("activeProject") || "",
+  planId: null,
+  dbPlanReady: false,
+  dbOk: false,          // подключение к обезличиваемой БД подтверждено
+  aiConfigured: false,  // URL задан, пароль сохранён или введён
+  keywordsPresent: false,
+  semanticPresent: false,
+  instructionLoaded: false,
+};
+
+const $ = (id) => document.getElementById(id);
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  if (!res.ok) {
+    let msg = res.statusText;
+    try {
+      const data = await res.json();
+      msg = data.detail || msg;
+    } catch (e) { /* тело не JSON */ }
+    throw new Error(msg);
+  }
+  return res.json();
+}
+
+function toast(msg, isError = false) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.className = "toast show" + (isError ? " error" : "");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 4500);
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  } catch (e) { return iso; }
+}
+
+// ---------------------------------------------------------------------------
+// Проекты
+// ---------------------------------------------------------------------------
+
+async function loadProjects() {
+  const data = await api("/api/projects");
+  state.projects = data.projects;
+  const sel = $("projectSelect");
+  sel.innerHTML = "";
+  for (const p of state.projects) {
+    const opt = document.createElement("option");
+    opt.value = p.slug;
+    opt.textContent = p.name;
+    sel.appendChild(opt);
+  }
+  if (!state.projects.find((p) => p.slug === state.activeSlug)) {
+    state.activeSlug = state.projects.length ? state.projects[0].slug : "";
+  }
+  sel.value = state.activeSlug;
+  localStorage.setItem("activeProject", state.activeSlug);
+  renderProjectList();
+  if (state.activeSlug) await loadConfig();
+  refreshAvailability();
+}
+
+function renderProjectList() {
+  const box = $("projectList");
+  if (!state.projects.length) {
+    box.innerHTML = '<p class="hint">Проектов пока нет — создайте первый.</p>';
+    return;
+  }
+  box.innerHTML = state.projects.map((p) => `
+    <div class="project-item">
+      <div>
+        <div class="name">${esc(p.name)}</div>
+        <div class="path">${esc(p.root_dir)}</div>
+        <div class="meta">замен в журнале: ${p.changes_total},
+          активно (код): ${p.active_changes_code}, активно (БД): ${p.active_changes_db}</div>
+      </div>
+      <div class="row" style="margin:0">
+        <button class="link-btn" onclick="selectProject('${p.slug}')">открыть</button>
+        <button class="link-btn danger" onclick="deleteProject('${p.slug}')">удалить</button>
+      </div>
+    </div>`).join("");
+}
+
+window.selectProject = (slug) => {
+  state.activeSlug = slug;
+  localStorage.setItem("activeProject", slug);
+  $("projectSelect").value = slug;
+  loadConfig().then(refreshAvailability);
+  loadJournal();
+};
+
+window.deleteProject = async (slug) => {
+  if (!confirm(`Удалить проект ${slug}? БД журнала будет стёрта.`)) return;
+  try {
+    await api(`/api/projects/${slug}`, { method: "DELETE" });
+    toast("Проект удалён");
+    await loadProjects();
+  } catch (e) { toast(e.message, true); }
+};
+
+async function loadConfig() {
+  if (!state.activeSlug) return;
+  try {
+    const cfg = await api(`/api/projects/${state.activeSlug}/config`);
+    $("codeKeywords").value = cfg.keywords || "";
+    $("semanticInput").value = cfg.semantic_prompt || "";
+    $("dbHost").value = cfg.db_host || "localhost";
+    $("dbPort").value = cfg.db_port || 5432;
+    $("dbName").value = cfg.db_name || "postgres";
+    $("dbUser").value = cfg.db_user || "postgres";
+    const mode = cfg.search_mode || "keywords";
+    document.querySelectorAll('input[name="searchMode"]').forEach((r) => {
+      r.checked = r.value === mode;
+    });
+    $("optCheckComments").checked = cfg.check_comments !== false;
+    $("optCheckDocstrings").checked = cfg.check_docstrings !== false;
+    $("optRemoveComments").checked = cfg.remove_comments === true;
+    $("optRemoveDocstrings").checked = cfg.remove_docstrings === true;
+    if (cfg.ai_term_count) $("aiTermCount").value = cfg.ai_term_count;
+    state.dbOk = cfg.db_ok === true;
+  } catch (e) { /* проект мог быть удалён */ }
+}
+
+// ---------------------------------------------------------------------------
+// Параметры поиска
+// ---------------------------------------------------------------------------
+
+function searchSettingsBody() {
+  const mode = document.querySelector('input[name="searchMode"]:checked');
+  return {
+    keywords: $("codeKeywords").value,
+    search_mode: mode ? mode.value : "keywords",
+    semantic: $("semanticInput").value,
+    check_comments: $("optCheckComments").checked,
+    check_docstrings: $("optCheckDocstrings").checked,
+    remove_comments: $("optRemoveComments").checked,
+    remove_docstrings: $("optRemoveDocstrings").checked,
+    ai_term_count: Math.max(1, Math.min(parseInt($("aiTermCount").value, 10) || 10, 100)),
+  };
+}
+
+$("btnSaveSearch").onclick = async () => {
+  if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  try {
+    await api(`/api/projects/${state.activeSlug}/search-settings`, {
+      method: "PUT", body: JSON.stringify(searchSettingsBody()),
+    });
+    $("searchSaved").textContent = "сохранено";
+    setTimeout(() => $("searchSaved").textContent = "", 2000);
+    refreshAvailability();
+  } catch (e) { toast(e.message, true); }
+};
+
+// доступность режимов и вкладки БД
+function refreshAvailability() {
+  state.keywordsPresent = $("codeKeywords").value.trim().length > 0;
+  state.semanticPresent = $("semanticInput").value.trim().length > 0;
+  const aiPw = $("aiPassword").value || $("aiPassword").placeholder;
+  state.aiConfigured = $("aiUrl").value.trim() !== "" && aiPw !== "не задан";
+
+  const semOk = state.aiConfigured && state.semanticPresent;
+  const fullOk = state.aiConfigured && state.semanticPresent && state.keywordsPresent;
+  $("modeSemantic").disabled = !semOk;
+  $("modeFull").disabled = !fullOk;
+  $("modeSemantic").closest("label").classList.toggle("disabled", !semOk);
+  $("modeFull").closest("label").classList.toggle("disabled", !fullOk);
+  const notes = [];
+  if (!state.aiConfigured) notes.push("режимы «по смыслу» и «полноценный» требуют настроенного ИИ (URL + пароль)");
+  else if (!state.semanticPresent) notes.push("режимы «по смыслу» и «полноценный» требуют смыслового описания");
+  if (!state.keywordsPresent) notes.push("полноценный режим требует ключевых слов");
+  $("modeAvailability").textContent = notes.join("; ")
+    ? "⚠ " + notes.join("; ") : "✔ все режимы доступны";
+
+  // блокировка вкладки БД
+  const dbTab = $("tabBtnDb");
+  dbTab.classList.toggle("locked", !state.dbOk);
+  dbTab.textContent = state.dbOk ? "База данных" : "🔒 База данных";
+  $("dbLockedNote").style.display = state.dbOk ? "none" : "";
+  $("dbContent").classList.toggle("disabled-block", !state.dbOk);
+  $("dbPlanCard").classList.toggle("disabled-block", !state.dbOk);
+}
+
+$("codeKeywords").addEventListener("input", refreshAvailability);
+$("semanticInput").addEventListener("input", refreshAvailability);
+
+// ---------------------------------------------------------------------------
+// Смысловое расширение через ИИ
+// ---------------------------------------------------------------------------
+
+$("btnExpand").onclick = async () => {
+  if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  const semantic = $("semanticInput").value.trim();
+  if (!semantic) return toast("Опишите предметную область", true);
+  const btn = $("btnExpand");
+  btn.disabled = true;
+  $("expandResult").textContent = "ИИ думает… обычно до нескольких минут (модель обслуживает один запрос за раз)";
+  try {
+    const res = await api(`/api/projects/${encodeURIComponent(state.activeSlug)}/ai/expand`, {
+      method: "POST",
+      body: JSON.stringify({
+        semantic,
+        existing: $("codeKeywords").value,
+        count: Math.max(1, Math.min(parseInt($("aiTermCount").value, 10) || 10, 100)),
+      }),
+    });
+    const current = $("codeKeywords").value.split(/[,\n]/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+    const fresh = res.terms.filter((t) => !current.includes(t.toLowerCase()));
+    if (fresh.length) {
+      $("codeKeywords").value = $("codeKeywords").value.replace(/\s+$/, "")
+        + ($("codeKeywords").value.trim() ? ", " : "") + fresh.join(", ");
+    }
+    $("expandResult").textContent = `добавлено терминов: ${fresh.length}`;
+    refreshAvailability();
+    toast(fresh.length ? `ИИ добавил: ${fresh.slice(0, 8).join(", ")}${fresh.length > 8 ? "…" : ""}` : "Новых терминов не предложено");
+  } catch (e) {
+    $("expandResult").textContent = "ошибка: " + e.message;
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Кодовая база
+// ---------------------------------------------------------------------------
+
+$("btnCodeScan").onclick = async () => {
+  if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  try {
+    await api(`/api/projects/${state.activeSlug}/search-settings`, {
+      method: "PUT", body: JSON.stringify(searchSettingsBody()),
+    });
+    const data = await api(`/api/projects/${state.activeSlug}/code/scan`, {
+      method: "POST", body: JSON.stringify({ ...searchSettingsBody(), label: "" }),
+    });
+    state.planId = data.plan_id;
+    $("btnCodeApply").disabled = !(data.total_replacements > 0);
+    $("codeStats").innerHTML =
+      `Просканировано файлов: <b>${data.files_scanned}</b><br>` +
+      `Файлов с заменами: <b>${data.files_matched}</b><br>` +
+      `Всего замен: <b>${data.total_replacements}</b>`;
+    $("planBadge").textContent = data.total_replacements;
+    renderPlan(data.files);
+    if (!data.total_replacements) toast("Ключевые слова не найдены в кодовой базе");
+  } catch (e) { toast(e.message, true); }
+};
+
+const KIND_LABELS_CODE = {
+  identifier: "идентификатор", string: "строка", comment: "комментарий",
+  comment_remove: "комментарий", docstring: "докстринг",
+  docstring_remove: "докстринг", endpoint: "эндпоинт",
+};
+
+function renderPlan(files) {
+  const box = $("planList");
+  if (!files.length) {
+    box.innerHTML = '<p class="hint">Замены не требуются.</p>';
+    return;
+  }
+  box.innerHTML = files.map((f) => `
+    <details class="plan-file">
+      <summary>${esc(f.path)} <span class="count">${f.replacements.length} замен · ${esc(f.language)}</span></summary>
+      ${f.replacements.map((r) => `
+        <div class="rep">
+          <span class="kind-badge">${esc(KIND_LABELS_CODE[r.kind] || r.kind)}</span>
+          <span class="ln">стр.${r.line}</span>
+          <span class="old">${esc(r.old)}</span>
+          <span class="arr">→</span>
+          <span class="new">${r.new ? esc(r.new) : "(удалён)"}</span>
+        </div>`).join("")}
+    </details>`).join("");
+}
+
+$("btnCodeApply").onclick = async () => {
+  if (!state.planId) return;
+  if (!confirm("Применить замены к файлам? Оригиналы будут сохранены в журнале.")) return;
+  try {
+    const res = await api(`/api/projects/${state.activeSlug}/code/apply`, {
+      method: "POST",
+      body: JSON.stringify({ keywords: state.planId, label: $("codeIterLabel").value }),
+    });
+    state.planId = null;
+    $("btnCodeApply").disabled = true;
+    toast(`Итерация #${res.session_id}: замен ${res.applied_replacements} в ${res.applied_files} файлах`
+      + (res.errors.length ? `. Ошибок: ${res.errors.length}` : ""));
+    if (res.errors.length) console.warn(res.errors);
+  } catch (e) { toast(e.message, true); }
+};
+
+$("btnCodeRestore").onclick = async () => {
+  if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  if (!confirm("Восстановить оригинальное содержимое файлов из резервных копий журнала?")) return;
+  try {
+    const res = await api(`/api/projects/${state.activeSlug}/code/restore`, { method: "POST", body: "{}" });
+    toast(`Восстановлено файлов: ${res.restored_files}`
+      + (res.errors.length ? `. Ошибок: ${res.errors.length}` : ""));
+  } catch (e) { toast(e.message, true); }
+};
+
+// ---------------------------------------------------------------------------
+// База данных
+// ---------------------------------------------------------------------------
+
+function dbConnBody() {
+  return JSON.stringify({
+    host: $("dbHost").value.trim(),
+    port: parseInt($("dbPort").value, 10) || 5432,
+    dbname: $("dbName").value.trim(),
+    user: $("dbUser").value.trim(),
+    password: $("dbPassword").value,
+  });
+}
+
+$("btnDbTest").onclick = async () => {
+  if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  $("dbTestResult").textContent = "подключение…";
+  try {
+    const res = await api(`/api/projects/${state.activeSlug}/db/test`, {
+      method: "POST", body: dbConnBody(),
+    });
+    $("dbTestResult").textContent = `OK — ${res.database}, PostgreSQL ${res.version}`;
+    state.dbOk = true;
+    refreshAvailability();
+    toast("Подключение подтверждено — вкладка «База данных» разблокирована");
+  } catch (e) {
+    $("dbTestResult").textContent = "";
+    state.dbOk = false;
+    refreshAvailability();
+    toast(e.message, true);
+  }
+};
+
+$("btnDbScan").onclick = async () => {
+  if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  try {
+    await api(`/api/projects/${state.activeSlug}/search-settings`, {
+      method: "PUT", body: JSON.stringify(searchSettingsBody()),
+    });
+    const res = await api(`/api/projects/${state.activeSlug}/db/scan`, {
+      method: "POST", body: dbConnBody(),
+    });
+    state.dbPlanReady = res.total > 0;
+    $("btnDbApply").disabled = !state.dbPlanReady;
+    renderDbPlan(res);
+    if (!res.total) toast("Объекты с ключевыми словами не найдены");
+  } catch (e) { toast(e.message, true); }
+};
+
+const KIND_LABELS = {
+  schema: "схема", table: "таблица", view: "представление",
+  matview: "матпредставление", column: "поле", sequence: "последовательность",
+  index: "индекс", constraint: "ограничение", trigger: "триггер",
+  function: "функция", type: "тип", data: "данные поля", truncate: "сокращение строк",
+};
+
+function renderDbPlan(res) {
+  const box = $("dbPlan");
+  const kinds = Object.keys(res.groups);
+  if (!kinds.length) {
+    box.innerHTML = '<p class="hint">Замены не требуются.</p>';
+    return;
+  }
+  box.innerHTML =
+    `<p class="hint">Объектов к переименованию: <b style="color:var(--text)">${res.total}</b></p>` +
+    kinds.map((kind) => `
+      <details class="plan-file">
+        <summary>${KIND_LABELS[kind] || kind} <span class="count">${res.groups[kind].length}</span></summary>
+        ${res.groups[kind].map((o) => `
+          <div class="rep">
+            <span class="kind-badge">${esc(kind)}</span>
+            <span class="old">${esc(o.original)}</span>
+            <span class="arr">→</span>
+            <span class="new">${esc(o.new)}</span>
+          </div>`).join("")}
+      </details>`).join("");
+}
+
+$("btnDbApply").onclick = async () => {
+  const replaceData = $("optDbReplaceData").checked;
+  const truncate = $("optDbTruncate").checked;
+  const truncateRows = truncate ? (parseInt($("dbMaxRows").value, 10) || 15) : 0;
+  const warn = [];
+  if (replaceData) warn.push("данные в переименованных полях будут безвозвратно заменены");
+  if (truncateRows > 0) warn.push(`таблицы будут усечены до первых ${truncateRows} строк`);
+  if (!confirm("Применить переименование объектов БД?" +
+      (warn.length ? "\nВНИМАНИЕ: " + warn.join("; ") + "." : " Данные в полях не изменятся."))) return;
+  try {
+    const res = await api(`/api/projects/${state.activeSlug}/db/apply`, {
+      method: "POST",
+      body: JSON.stringify({
+        ...JSON.parse(dbConnBody()),
+        label: $("dbIterLabel").value,
+        replace_data: replaceData,
+        truncate_rows: truncateRows,
+      }),
+    });
+    $("btnDbApply").disabled = true;
+    const errs = (res.errors || []).length;
+    toast(`Итерация #${res.session_id}. Шагов: ${res.steps.length}, ошибок: ${errs}`);
+    if (errs) console.warn(res.errors);
+  } catch (e) { toast(e.message, true); }
+};
+
+$("btnDbRestore").onclick = async () => {
+  if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  if (!confirm("Восстановить оригинальные имена объектов БД из журнала?")) return;
+  try {
+    const res = await api(`/api/projects/${state.activeSlug}/db/restore`, {
+      method: "POST", body: dbConnBody(),
+    });
+    const errs = (res.errors || []).length;
+    toast(`Восстановление завершено. Ошибок: ${errs}`);
+    if (errs) console.warn(res.errors);
+  } catch (e) { toast(e.message, true); }
+};
+
+// ---------------------------------------------------------------------------
+// Журнал: группировка по итерациям, выборочная отмена/повтор
+// ---------------------------------------------------------------------------
+
+async function loadJournal() {
+  if (!state.activeSlug) return;
+  // сохранить состояние страницы: раскрытые группы и позицию прокрутки
+  const box = $("journalGroups");
+  const openSessions = new Set(
+    [...box.querySelectorAll("details.session-group[data-sess]")]
+      .filter((d) => d.open).map((d) => d.dataset.sess));
+  const scrollY = window.scrollY;
+  const scope = $("journalScope").value;
+  const status = $("journalStatus").value;
+  const qs = new URLSearchParams();
+  qs.set("limit", "5000");
+  if (scope) qs.set("scope", scope);
+  if (status) qs.set("status", status);
+  try {
+    const [data, sess] = await Promise.all([
+      api(`/api/projects/${state.activeSlug}/changes?${qs}`),
+      api(`/api/projects/${state.activeSlug}/sessions`),
+    ]);
+    const bySession = {};
+    for (const c of data.items) {
+      (bySession[c.session_id] = bySession[c.session_id] || []).push(c);
+    }
+    if (!sess.sessions.length) {
+      box.innerHTML = '<p class="hint">Записей нет — выполните сканирование и применение.</p>';
+      return;
+    }
+    box.innerHTML = sess.sessions.map((s) => {
+      const items = bySession[s.id] || [];
+      const label = s.label || `Итерация ${s.id}`;
+      const scopeName = s.scope === "code" ? "код" : "БД";
+      const canDelete = parseInt(s.changes_active || 0, 10) === 0;
+      const isOpen = openSessions.has(String(s.id)) ? "open" : "";
+      return `
+      <details class="session-group" data-sess="${s.id}" ${isOpen}>
+        <summary>
+          <span class="sess-title">${esc(label)}</span>
+          <span class="count">#${s.id} · ${scopeName} · ${s.mode}
+            · ${fmtDate(s.started_at)} · записей: ${s.changes_total}
+            · активных: ${s.changes_active}</span>
+          ${canDelete && s.changes_total > 0
+            ? `<button class="link-btn danger" onclick="deleteSession(${s.id}, event)">удалить итерацию</button>`
+            : ""}
+        </summary>
+        ${items.length ? `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Объект</th><th>Тип</th><th>Было</th><th>Стало</th>
+              <th>Статус</th><th>Время</th><th></th></tr></thead>
+            <tbody>
+              ${items.map((c) => `
+              <tr>
+                <td>${c.id}</td>
+                <td>${esc(c.path || "")}</td>
+                <td>${esc(KIND_LABELS[c.kind] || KIND_LABELS_CODE[c.kind] || c.kind)}</td>
+                <td>${esc(c.original)}${c.occurrences > 1 ? ` <span class="count" title="связанных одинаковых значений в файле">×${c.occurrences}</span>` : ""}</td>
+                <td>${esc(c.replaced)}</td>
+                <td class="status-${c.status}">${c.status === "applied" ? "применено" : "восстановлено"}</td>
+                <td>${fmtDate(c.created_at)}</td>
+                <td><button class="link-btn" title="${c.status === "applied" ? "вернуть оригинал во всех связанных местах" : "повторить замену во всех связанных местах"}"
+                  onclick="toggleChange(${c.id}, '${c.scope}', event)">${c.status === "applied" ? "↩" : "↪"}</button></td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : '<p class="hint" style="padding:8px 12px">Записей по текущему фильтру нет.</p>'}
+      </details>`;
+    }).join("");
+    // вернуть прокрутку — страница не «прыгает» после отмены/повтора
+    window.scrollTo(0, scrollY);
+  } catch (e) { toast(e.message, true); }
+}
+
+window.deleteSession = async (sessionId, ev) => {
+  if (ev) ev.stopPropagation();
+  if (!confirm(`Удалить итерацию #${sessionId} вместе с её записями журнала?`)) return;
+  try {
+    await api(`/api/projects/${state.activeSlug}/sessions/${sessionId}`, { method: "DELETE" });
+    toast("Итерация удалена");
+    loadJournal();
+  } catch (e) { toast(e.message, true); }
+};
+
+window.toggleChange = async (changeId, scope, ev) => {
+  if (ev) ev.stopPropagation();
+  try {
+    const path = scope === "db"
+      ? `/api/projects/${state.activeSlug}/db/changes/${changeId}/restore`
+      : `/api/projects/${state.activeSlug}/changes/${changeId}/restore`;
+    const body = scope === "db" ? dbConnBody() : "{}";
+    const res = await api(path, { method: "POST", body });
+    const linked = res.linked > 1 ? ` (связанных записей: ${res.linked})` : "";
+    toast((res.status === "restored" ? "Замена отменена — оригинал возвращён" : "Замена применена повторно") + linked);
+    loadJournal();
+  } catch (e) { toast(e.message, true); }
+};
+
+$("btnJournalRefresh").onclick = loadJournal;
+$("journalScope").onchange = loadJournal;
+$("journalStatus").onchange = loadJournal;
+
+// ---------------------------------------------------------------------------
+// Проекты: создание
+// ---------------------------------------------------------------------------
+
+$("btnCreateProject").onclick = async () => {
+  const name = $("newProjectName").value.trim();
+  const root = $("newProjectRoot").value.trim();
+  if (!name || !root) return toast("Заполните название и папку проекта", true);
+  try {
+    const p = await api("/api/projects", {
+      method: "POST", body: JSON.stringify({ name, root_dir: root }),
+    });
+    toast(`Проект «${p.name}» создан`);
+    $("newProjectName").value = "";
+    $("newProjectRoot").value = "";
+    state.activeSlug = p.slug;
+    await loadProjects();
+  } catch (e) { toast(e.message, true); }
+};
+
+$("projectSelect").onchange = (ev) => selectProject(ev.target.value);
+
+// ---------------------------------------------------------------------------
+// Вкладки
+// ---------------------------------------------------------------------------
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.onclick = () => {
+    if (tab.classList.contains("locked")) {
+      toast("Вкладка заблокирована: сначала проверьте подключение к БД в «Параметрах поиска»", true);
+      return;
+    }
+    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    tab.classList.add("active");
+    $(`tab-${tab.dataset.tab}`).classList.add("active");
+    if (tab.dataset.tab === "journal") loadJournal();
+    if (tab.dataset.tab === "instruction") loadInstruction();
+    if (tab.dataset.tab === "projects") loadProjects();
+  };
+});
+
+async function loadInstruction() {
+  if (state.instructionLoaded) return;
+  const box = $("instrPage");
+  try {
+    const res = await fetch("/api/instruction");
+    box.innerHTML = await res.text();
+    state.instructionLoaded = true;
+  } catch (e) {
+    box.innerHTML = '<p class="hint">Не удалось загрузить инструкцию.</p>';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Настройки: ИИ и PostgreSQL для журналов
+// ---------------------------------------------------------------------------
+
+async function loadServiceSettings() {
+  try {
+    const s = await api("/api/settings");
+    $("aiUrl").value = s.ai.url || "";
+    $("aiModel").value = s.ai.model || "";
+    $("aiPassword").placeholder = s.ai.password ? "сохранён — введите для замены" : "не задан";
+    $("pgHost").value = s.storage_pg.host || "localhost";
+    $("pgPort").value = s.storage_pg.port || 5432;
+    $("pgUser").value = s.storage_pg.user || "postgres";
+    $("pgPassword").placeholder = s.storage_pg.password ? "сохранён — введите для замены" : "не задан";
+    refreshAvailability();
+  } catch (e) { /* настройки недоступны */ }
+}
+
+$("btnSaveAi").onclick = async () => {
+  const patch = { ai: { url: $("aiUrl").value.trim(), model: $("aiModel").value.trim() } };
+  const pw = $("aiPassword").value;
+  if (pw) patch.ai.password = pw;
+  try {
+    await api("/api/settings", { method: "PUT", body: JSON.stringify(patch) });
+    $("aiPassword").value = "";
+    $("aiPassword").placeholder = "сохранён — введите для замены";
+    toast("Настройки ИИ сохранены");
+    refreshAvailability();
+  } catch (e) { toast(e.message, true); }
+};
+
+$("btnTestAi").onclick = async () => {
+  $("aiTestResult").textContent = "проверка: отправляю запрос к модели (обычно до нескольких минут)…";
+  try {
+    const body = { url: $("aiUrl").value.trim(), model: $("aiModel").value.trim() };
+    const pw = $("aiPassword").value;
+    if (pw) body.password = pw;
+    const res = await api("/api/ai/test", { method: "POST", body: JSON.stringify(body) });
+    $("aiTestResult").textContent =
+      `OK — отвечает модель «${res.model}» за ${res.latency_s} с. Ответ: «${res.reply}»`;
+    refreshAvailability();
+  } catch (e) {
+    $("aiTestResult").textContent = "ошибка: " + e.message;
+    toast(e.message, true);
+  }
+};
+
+$("btnSavePg").onclick = async () => {
+  const patch = { storage_pg: {
+    host: $("pgHost").value.trim(),
+    port: parseInt($("pgPort").value, 10) || 5432,
+    user: $("pgUser").value.trim(),
+  } };
+  const pw = $("pgPassword").value;
+  if (pw) patch.storage_pg.password = pw;
+  try {
+    await api("/api/settings", { method: "PUT", body: JSON.stringify(patch) });
+    $("pgPassword").value = "";
+    toast("Настройки PostgreSQL сохранены — журналы в нём");
+  } catch (e) { toast(e.message, true); }
+};
+
+$("btnTestPg").onclick = async () => {
+  $("pgTestResult").textContent = "проверка…";
+  try {
+    const body = {
+      host: $("pgHost").value.trim(),
+      port: parseInt($("pgPort").value, 10) || 5432,
+      user: $("pgUser").value.trim(),
+    };
+    const pw = $("pgPassword").value;
+    if (pw) body.password = pw;
+    const res = await api("/api/settings/storage-pg/test", { method: "POST", body: JSON.stringify(body) });
+    $("pgTestResult").textContent = `OK — PostgreSQL ${res.version}`;
+  } catch (e) {
+    $("pgTestResult").textContent = "";
+    toast(e.message, true);
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Числовые поля: единый стиль степпера вместо системных кнопок
+// ---------------------------------------------------------------------------
+
+document.querySelectorAll('input[type="number"]').forEach((inp) => {
+  const wrap = document.createElement("span");
+  wrap.className = "num-field";
+  inp.parentNode.insertBefore(wrap, inp);
+  wrap.appendChild(inp);
+  const btns = document.createElement("span");
+  btns.className = "num-btns";
+  const mk = (text, d) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "num-btn";
+    b.textContent = text;
+    b.tabIndex = -1;
+    b.onclick = () => {
+      const step = parseFloat(inp.step) || 1;
+      let v = (parseFloat(inp.value) || 0) + d * step;
+      if (inp.min !== "" && !isNaN(parseFloat(inp.min))) v = Math.max(v, parseFloat(inp.min));
+      if (inp.max !== "" && !isNaN(parseFloat(inp.max))) v = Math.min(v, parseFloat(inp.max));
+      inp.value = Number.isInteger(step) ? String(Math.round(v)) : String(v);
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    return b;
+  };
+  btns.appendChild(mk("▲", 1));
+  btns.appendChild(mk("▼", -1));
+  wrap.appendChild(btns);
+});
+
+// лимит строк активен только вместе с галочкой усечения
+$("optDbTruncate").addEventListener("change", () => {
+  $("dbMaxRows").disabled = !$('optDbTruncate').checked;
+});
+$("dbMaxRows").disabled = true;
+
+// глубокая ссылка на вкладку: http://…/#db, /#journal и т.п.
+// (после loadProjects — к тому моменту известно состояние блокировки БД)
+function openHashTab() {
+  const t = location.hash.replace("#", "");
+  const tab = t && document.querySelector(`.tab[data-tab="${t}"]`);
+  if (tab) tab.click();
+}
+
+// ---------------------------------------------------------------------------
+
+loadServiceSettings().catch(() => {});
+loadProjects()
+  .then(openHashTab)
+  .catch((e) => { toast(e.message, true); openHashTab(); });

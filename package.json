@@ -1,0 +1,10 @@
+{
+  "name": "anonimization-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сервис автоматического обезличивания проектов (кодовая база + PostgreSQL)",
+  "scripts": {
+    "dev": "python run.py --port 7100",
+    "test": "python -m pytest tests -q"
+  }
+}

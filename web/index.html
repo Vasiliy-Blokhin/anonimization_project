@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Обезличивание проектов</title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <link rel="stylesheet" href="/static/styles.css?v=11">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◈</span>
+    <div>
+      <h1>Сервис обезличивания проектов</h1>
+      <p class="subtitle">кодовая база · PostgreSQL · офлайн</p>
+    </div>
+  </div>
+  <div class="project-switch">
+    <label for="projectSelect">Проект</label>
+    <select id="projectSelect"></select>
+  </div>
+</header>
+
+<nav class="tabs" id="mainTabs">
+  <button class="tab active" data-tab="search">Параметры поиска</button>
+  <button class="tab" data-tab="code">Кодовая база</button>
+  <button class="tab locked" data-tab="db" id="tabBtnDb" title="Сначала проверьте подключение в «Параметрах поиска»">🔒 База данных</button>
+  <button class="tab" data-tab="journal">Журнал</button>
+  <button class="tab" data-tab="projects">Проекты</button>
+  <button class="tab" data-tab="instruction">Инструкция</button>
+</nav>
+
+<main>
+  <!-- ======================= ПАРАМЕТРЫ ПОИСКА ======================= -->
+  <section id="tab-search" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Режим поиска</h3>
+        <p class="hint">Недоступные режимы подсвечены — заполните недостающие поля ниже.</p>
+        <label class="radio">
+          <input type="radio" name="searchMode" value="keywords" checked>
+          <span><b>Только по ключевым словам</b><br><small>Без ИИ, работает всегда</small></span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="searchMode" value="semantic" id="modeSemantic">
+          <span><b>Только по смыслу</b><br><small>Термины выводит ИИ из смыслового описания</small></span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="searchMode" value="full" id="modeFull">
+          <span><b>Полноценный</b><br><small>Ключевые слова + расширение через ИИ</small></span>
+        </label>
+        <p class="hint" id="modeAvailability"></p>
+      </div>
+      <div class="card">
+        <h3>Комментарии и докстринги</h3>
+        <p class="hint">Докстринги — документация Python и JSDoc-блоки (/** … */).</p>
+        <label class="check">
+          <input type="checkbox" id="optCheckComments" checked>
+          <span>Проверять комментарии</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="optCheckDocstrings" checked>
+          <span>Проверять докстринги</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="optRemoveComments">
+          <span>Удалять комментарии<small>иначе — маскировка внутри</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="optRemoveDocstrings">
+          <span>Удалять докстринги<small>иначе — маскировка внутри</small></span>
+        </label>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Ключевые слова</h3>
+        <p class="hint">Через запятую или с новой строки; поддерживаются фразы.</p>
+        <textarea id="codeKeywords" rows="4" placeholder="Иван Петров, acme-corp, reactor, договор"></textarea>
+        <h3 style="margin-top:14px">Смысловое описание</h3>
+        <p class="hint">ИИ предложит синонимы и родственные термины.</p>
+        <textarea id="semanticInput" rows="3" placeholder="Например: система учёта персонала атомной станции — допуски, дозиметрия, смены"></textarea>
+        <label>Терминов от ИИ<input type="number" id="aiTermCount" value="10" min="1" max="100"><small class="hint">сколько ключевых слов предложит модель (1–100)</small></label>
+        <div class="row">
+          <button id="btnExpand" class="btn">Расширить список через ИИ</button>
+          <span id="expandResult" class="ok-hint"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Подключение ИИ (AI Manager)</h3>
+        <p class="hint">OpenAI-совместимый сервер локальных моделей. Без него — только режим «по ключевым словам».</p>
+        <label>URL AI Manager<input id="aiUrl" value="https://iox-ai-manager.duckdns.org:8443/"></label>
+        <label>Пароль (API-ключ)<input id="aiPassword" type="password" placeholder="не задан"><small class="hint">хранится локально, не отображается</small></label>
+        <label>Модель (необязательно)<input id="aiModel" placeholder="по умолчанию — активная"></label>
+        <div class="row">
+          <button id="btnSaveAi" class="btn">Сохранить</button>
+          <button id="btnTestAi" class="btn primary">Проверить</button>
+          <span id="aiTestResult" class="ok-hint"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Подключение к обезличиваемой БД</h3>
+      <p class="hint">Вкладка «База данных» разблокируется после успешной проверки подключения.</p>
+      <div class="form-grid">
+        <label>Хост<input id="dbHost" value="localhost"></label>
+        <label>Порт<input id="dbPort" type="number" value="5432"></label>
+        <label>База данных<input id="dbName" value="postgres"></label>
+        <label>Пользователь<input id="dbUser" value="postgres"><small class="hint">с правами DDL</small></label>
+        <label>Пароль<input id="dbPassword" type="password" placeholder="не задан"></label>
+      </div>
+      <div class="row">
+        <button id="btnDbTest" class="btn primary">Проверить подключение</button>
+        <span id="dbTestResult" class="ok-hint"></span>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnSaveSearch" class="btn primary">Сохранить параметры поиска</button>
+      <span id="searchSaved" class="ok-hint"></span>
+    </div>
+  </section>
+
+  <!-- ======================= КОДОВАЯ БАЗА ======================= -->
+  <section id="tab-code" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Итерация</h3>
+        <p class="hint">Пустое имя — автоматическая нумерация.</p>
+        <label>Название итерации<input id="codeIterLabel" placeholder="Например: первая выгрузка"></label>
+      </div>
+      <div class="card">
+        <h3>Действия</h3>
+        <p class="hint">Сканирование — план без записи. Применение — запись файлов и журнала. Восстановление — повторный поиск масок и возврат оригиналов; правки проекта сохраняются.</p>
+        <div class="row">
+          <button id="btnCodeScan" class="btn primary">Сканировать</button>
+          <button id="btnCodeApply" class="btn accent" disabled>Применить замены</button>
+        </div>
+        <div class="row">
+          <button id="btnCodeRestore" class="btn danger">Восстановить оригиналы</button>
+        </div>
+        <div id="codeStats" class="stats"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>План замен <span id="planBadge" class="badge"></span></h3>
+      <p class="hint">Фрагменты сгруппированы по файлам и типам.</p>
+      <div id="planList" class="plan-list"><p class="hint">Выполните сканирование, чтобы увидеть план замен.</p></div>
+    </div>
+  </section>
+
+  <!-- ======================= БАЗА ДАННЫХ ======================= -->
+  <section id="tab-db" class="panel">
+    <div id="dbLockedNote" class="locked-note" style="display:none">
+      🔒 Вкладка заблокирована: задайте параметры подключения на вкладке «Параметры поиска» и нажмите «Проверить подключение».
+    </div>
+    <div class="grid-2" id="dbContent">
+      <div class="card">
+        <h3>Итерация</h3>
+        <p class="hint">Переименование объектов БД фиксируется отдельной итерацией.</p>
+        <label>Название итерации<input id="dbIterLabel" placeholder="Например: схема ВВЭР, ноябрь"></label>
+      </div>
+      <div class="card">
+        <h3>Действия</h3>
+        <p class="hint">Переименовываются объекты БД (схемы, таблицы, поля, функции и др.). Данные в полях не изменяются.</p>
+        <div class="row">
+          <button id="btnDbScan" class="btn primary">Сканировать</button>
+          <button id="btnDbApply" class="btn accent" disabled>Применить</button>
+        </div>
+        <div class="row">
+          <button id="btnDbRestore" class="btn danger">Восстановить оригиналы</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Данные таблиц</h3>
+        <p class="hint">Дополнительные операции при применении. Обе необратимы: восстановление вернёт только имена объектов.</p>
+        <label class="check">
+          <input type="checkbox" id="optDbReplaceData">
+          <span>Заменять данные в переименованных полях<small>значения → абстрактные, соответствующие типу поля (число, строка, дата, uuid…)</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="optDbTruncate">
+          <span>Ограничивать строки в таблицах: оставить первых
+            <input type="number" id="dbMaxRows" class="inline-num" value="15" min="1" max="100000">
+            строк, остальные удалить<small>необратимо: восстановление вернёт только имена объектов</small></span>
+        </label>
+      </div>
+    </div>
+    <div class="card" id="dbPlanCard">
+      <h3>План переименования</h3>
+      <div id="dbPlan" class="plan-list"><p class="hint">Выполните сканирование, чтобы увидеть план.</p></div>
+    </div>
+  </section>
+
+  <!-- ======================= ЖУРНАЛ ======================= -->
+  <section id="tab-journal" class="panel">
+    <div class="card">
+      <div class="row spread">
+        <h3>Журнал изменений</h3>
+        <div class="journal-filters">
+          <select id="journalScope">
+            <option value="">Все области</option>
+            <option value="code">Код</option>
+            <option value="db">БД</option>
+          </select>
+          <select id="journalStatus">
+            <option value="">Все статусы</option>
+            <option value="applied">Применено</option>
+            <option value="restored">Восстановлено</option>
+          </select>
+          <button id="btnJournalRefresh" class="btn">Обновить</button>
+        </div>
+      </div>
+      <p class="hint">Одинаковые значения в файле — одна запись (×N — число мест). ↩ — отменить замену, ↪ — повторить. Итерацию без применённых изменений можно удалить.</p>
+      <div id="journalGroups"></div>
+    </div>
+  </section>
+
+  <!-- ======================= ПРОЕКТЫ ======================= -->
+  <section id="tab-projects" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Новый проект</h3>
+        <p class="hint">Для проекта создаётся отдельная БД журнала.</p>
+        <label>Название<input id="newProjectName" placeholder="Например: Атомэнерго — стенд 2"></label>
+        <label>Корневая папка проекта<input id="newProjectRoot" placeholder="C:\projects\my-target-project"></label>
+        <button id="btnCreateProject" class="btn primary">Создать проект</button>
+      </div>
+      <div class="card">
+        <h3>Существующие проекты</h3>
+        <div id="projectList" class="project-list"></div>
+      </div>
+      <div class="card">
+        <h3>PostgreSQL для журналов</h3>
+        <p class="hint">Журналы хранятся в PostgreSQL: служебная база реестра и база на каждый проект. Пароли маскируются.</p>
+        <div class="form-grid">
+          <label>Хост<input id="pgHost" value="localhost"></label>
+          <label>Порт<input id="pgPort" type="number" value="5432"></label>
+          <label>Пользователь<input id="pgUser" value="postgres"><small class="hint">нужно право CREATE DATABASE</small></label>
+          <label>Пароль<input id="pgPassword" type="password" placeholder="не задан"><small class="hint">хранится локально</small></label>
+        </div>
+        <div class="row">
+          <button id="btnSavePg" class="btn">Сохранить</button>
+          <button id="btnTestPg" class="btn primary">Проверить</button>
+          <span id="pgTestResult" class="ok-hint"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= ИНСТРУКЦИЯ ======================= -->
+  <section id="tab-instruction" class="panel">
+    <div class="card instruction">
+      <div id="instrPage" class="instr-page active"><p class="hint">Загрузка инструкции…</p></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="/static/app.js?v=12"></script>
+</body>
+</html>

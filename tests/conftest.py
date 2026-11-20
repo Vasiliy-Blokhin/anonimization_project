@@ -1,0 +1,86 @@
+"""Общие фикстуры тестов."""
+from __future__ import annotations
+
+import os
+import shutil
+import sys
+import uuid
+from pathlib import Path
+
+import psycopg2
+import pytest
+from dotenv import load_dotenv
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+# секреты и параметры подключения — из .env (см. .env.example);
+# реальные переменные окружения имеют приоритет
+load_dotenv(PROJECT_ROOT / ".env")
+
+DEMO_SOURCE = PROJECT_ROOT / "test_projects"
+
+
+def pg_params() -> dict:
+    return {
+        "host": os.environ.get("PGHOST", "localhost"),
+        "port": int(os.environ.get("PGPORT", "5432")),
+        "user": os.environ.get("PGUSER", "postgres"),
+        "password": os.environ.get("PGPASSWORD", ""),
+    }
+
+
+def _pg_available() -> bool:
+    try:
+        conn = psycopg2.connect(dbname="postgres", connect_timeout=5, **pg_params())
+        conn.close()
+        return True
+    except psycopg2.Error:
+        return False
+
+
+PG_AVAILABLE = _pg_available()
+requires_pg = pytest.mark.skipif(not PG_AVAILABLE, reason="нет доступа к PostgreSQL (PGPASSWORD)")
+
+
+@pytest.fixture()
+def sample_repo(tmp_path: Path) -> Path:
+    """Копия демо-репозиториев (Python-бэкенд + JS-фронтенд) во временной папке."""
+    target = tmp_path / "target_project"
+    target.mkdir()
+    for repo in sorted(p.name for p in DEMO_SOURCE.iterdir() if p.is_dir()):
+        shutil.copytree(DEMO_SOURCE / repo, target / repo)
+    return target
+
+
+@pytest.fixture()
+def manager(monkeypatch):
+    """ProjectManager на изолированной служебной базе PostgreSQL."""
+    if not PG_AVAILABLE:
+        pytest.skip("нет доступа к PostgreSQL (PGPASSWORD)")
+    from app.api import routes
+    from app.storage import ProjectManager
+
+    svc = f"anontest_svc_{uuid.uuid4().hex[:8]}"
+    m = ProjectManager(pg_params(), service_db=svc, db_prefix="anontest_")
+    monkeypatch.setattr(routes, "get_manager", lambda: m)
+    yield m
+    for p in m.list_projects():
+        m.delete_project(p["slug"])
+    admin = psycopg2.connect(dbname="postgres", **pg_params())
+    admin.autocommit = True
+    with admin.cursor() as cur:
+        cur.execute(f'DROP DATABASE IF EXISTS "{svc}" WITH (FORCE)')
+    admin.close()
+
+
+@pytest.fixture()
+def client(manager):
+    """TestClient FastAPI с тестовым хранилищем PostgreSQL."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    return TestClient(app)
+
+
+KEYWORDS = "reactor, personnel, dosimetry"
