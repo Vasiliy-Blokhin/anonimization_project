@@ -1,0 +1,80 @@
+{
+ "path": "app/config.py",
+ "lang": "python",
+ "hash": "f02fff57e378028596f80a866cb61d9646af4dd4",
+ "size": 980,
+ "tokens_est": 245,
+ "symbols": [
+  {
+   "name": "WORKSPACE_ROOT",
+   "kind": "const",
+   "line": 8,
+   "end": 8,
+   "sig": "WORKSPACE_ROOT = Path(__file__).resolve().parent.parent",
+   "doc": ""
+  },
+  {
+   "name": "STORAGE_DIR",
+   "kind": "const",
+   "line": 11,
+   "end": 11,
+   "sig": "STORAGE_DIR = Path(os.environ.get('ANON_STORAGE_DIR', WORKSPACE_ROOT / 'st",
+   "doc": ""
+  },
+  {
+   "name": "PROJECTS_REGISTRY",
+   "kind": "const",
+   "line": 14,
+   "end": 14,
+   "sig": "PROJECTS_REGISTRY = STORAGE_DIR / 'projects.json'",
+   "doc": ""
+  },
+  {
+   "name": "WEB_DIR",
+   "kind": "const",
+   "line": 17,
+   "end": 17,
+   "sig": "WEB_DIR = WORKSPACE_ROOT / 'web'",
+   "doc": ""
+  },
+  {
+   "name": "DEMO_PROJECTS_DIR",
+   "kind": "const",
+   "line": 20,
+   "end": 20,
+   "sig": "DEMO_PROJECTS_DIR = WORKSPACE_ROOT / 'test_projects'",
+   "doc": ""
+  },
+  {
+   "name": "DEFAULT_PORT",
+   "kind": "const",
+   "line": 22,
+   "end": 22,
+   "sig": "DEFAULT_PORT = 7100",
+   "doc": ""
+  },
+  {
+   "name": "MAX_FILE_SIZE_BYTES",
+   "kind": "const",
+   "line": 25,
+   "end": 25,
+   "sig": "MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024",
+   "doc": ""
+  },
+  {
+   "name": "SKIP_DIRS",
+   "kind": "const",
+   "line": 27,
+   "end": 27,
+   "sig": "SKIP_DIRS = {'.git', '.hg', '.svn', '.idea', '.vscode', 'node_modules', ",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "os",
+  "pathlib"
+ ],
+ "links": [],
+ "imports": []
+}

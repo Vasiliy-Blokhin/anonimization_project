@@ -1,0 +1,96 @@
+{
+ "path": "app/engine/identifiers.py",
+ "lang": "python",
+ "hash": "f553a813b2ff527189d7c7fe4f1725683d55fbba",
+ "size": 8043,
+ "tokens_est": 2011,
+ "symbols": [
+  {
+   "name": "Occurrence",
+   "kind": "class",
+   "line": 14,
+   "end": 19,
+   "sig": "class Occurrence",
+   "doc": ""
+  },
+  {
+   "name": "LanguageSpec",
+   "kind": "class",
+   "line": 23,
+   "end": 26,
+   "sig": "class LanguageSpec",
+   "doc": ""
+  },
+  {
+   "name": "IDENT_RE",
+   "kind": "const",
+   "line": 60,
+   "end": 60,
+   "sig": "IDENT_RE = re.compile('[^\\\\W\\\\d]\\\\w*')",
+   "doc": ""
+  },
+  {
+   "name": "ENDPOINT_RE",
+   "kind": "const",
+   "line": 62,
+   "end": 62,
+   "sig": "ENDPOINT_RE = re.compile('/(?:[\\\\w\\\\-~.{}$]+/?)+')",
+   "doc": ""
+  },
+  {
+   "name": "language_for",
+   "kind": "function",
+   "line": 65,
+   "end": 69,
+   "sig": "def language_for(path)",
+   "doc": ""
+  },
+  {
+   "name": "_line_of",
+   "kind": "function",
+   "line": 72,
+   "end": 73,
+   "sig": "def _line_of(text, pos)",
+   "doc": ""
+  },
+  {
+   "name": "line_of",
+   "kind": "const",
+   "line": 76,
+   "end": 76,
+   "sig": "line_of = _line_of",
+   "doc": ""
+  },
+  {
+   "name": "_scan_string",
+   "kind": "function",
+   "line": 79,
+   "end": 108,
+   "sig": "def _scan_string(code, start, quote)",
+   "doc": "Вернуть офсет закрывающей кавычки строки, начинающейся в start."
+  },
+  {
+   "name": "extract_occurrences",
+   "kind": "function",
+   "line": 111,
+   "end": 183,
+   "sig": "def extract_occurrences(code, lang)",
+   "doc": "Разметить код на фрагменты: строки, комментарии, идентификаторы."
+  },
+  {
+   "name": "find_endpoints",
+   "kind": "function",
+   "line": 186,
+   "end": 188,
+   "sig": "def find_endpoints(text)",
+   "doc": "Найти пути эндпоинтов в строковом литерале."
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "re",
+  "dataclasses"
+ ],
+ "links": [],
+ "imports": []
+}

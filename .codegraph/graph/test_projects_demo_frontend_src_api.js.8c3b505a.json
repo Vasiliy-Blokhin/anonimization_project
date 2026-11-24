@@ -1,0 +1,52 @@
+{
+ "path": "test_projects/demo_frontend/src/api.js",
+ "lang": "js",
+ "hash": "2427f4eb4ebb4d3d86169320c1332f9d658f04b2",
+ "size": 1099,
+ "tokens_est": 275,
+ "symbols": [
+  {
+   "name": "fetchD37UnitList",
+   "kind": "function",
+   "line": 3,
+   "end": 3,
+   "sig": "fetchD37UnitList()",
+   "doc": "const res = await fetch(`${API_BASE}/d2-units`);"
+  },
+  {
+   "name": "fetchD38UnitById",
+   "kind": "function",
+   "line": 9,
+   "end": 9,
+   "sig": "fetchD38UnitById(d31Id)",
+   "doc": "const res = await fetch(`${API_BASE}/d2-units/${d31Id}`);"
+  },
+  {
+   "name": "getD39Telemetry",
+   "kind": "function",
+   "line": 15,
+   "end": 15,
+   "sig": "getD39Telemetry(d31Id)",
+   "doc": "const res = await fetch(`${API_BASE}/d2-units/${d31Id}/telemetry`);"
+  },
+  {
+   "name": "fetchPersonnel",
+   "kind": "function",
+   "line": 21,
+   "end": 21,
+   "sig": "fetchPersonnel()",
+   "doc": "const res = await fetch(`${API_BASE}/personnel`);"
+  },
+  {
+   "name": "fetchPersonnelDosimetry",
+   "kind": "function",
+   "line": 27,
+   "end": 27,
+   "sig": "fetchPersonnelDosimetry(personnelId)",
+   "doc": "const res = await fetch(`${API_BASE}/personnel/${personnelId}/dosimetry`);"
+  }
+ ],
+ "imports_raw": [],
+ "links": [],
+ "imports": []
+}

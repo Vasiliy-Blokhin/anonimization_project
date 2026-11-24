@@ -1,0 +1,170 @@
+{
+ "path": "tests/test_namer.py",
+ "lang": "python",
+ "hash": "f801babf2151908d87994e102a3baa24d31bc94e",
+ "size": 4369,
+ "tokens_est": 1093,
+ "symbols": [
+  {
+   "name": "KW",
+   "kind": "const",
+   "line": 4,
+   "end": 4,
+   "sig": "KW = KeywordSet.parse('customer, invoice, billing')",
+   "doc": ""
+  },
+  {
+   "name": "test_split_segments_snake",
+   "kind": "function",
+   "line": 7,
+   "end": 8,
+   "sig": "def test_split_segments_snake()",
+   "doc": ""
+  },
+  {
+   "name": "test_split_segments_camel",
+   "kind": "function",
+   "line": 11,
+   "end": 13,
+   "sig": "def test_split_segments_camel()",
+   "doc": ""
+  },
+  {
+   "name": "test_segment_mask_partial",
+   "kind": "function",
+   "line": 16,
+   "end": 21,
+   "sig": "def test_segment_mask_partial()",
+   "doc": ""
+  },
+  {
+   "name": "test_segment_mask_full_word",
+   "kind": "function",
+   "line": 24,
+   "end": 27,
+   "sig": "def test_segment_mask_full_word()",
+   "doc": ""
+  },
+  {
+   "name": "test_segment_mask_no_hit",
+   "kind": "function",
+   "line": 30,
+   "end": 32,
+   "sig": "def test_segment_mask_no_hit()",
+   "doc": ""
+  },
+  {
+   "name": "test_consistency_across_calls",
+   "kind": "function",
+   "line": 35,
+   "end": 38,
+   "sig": "def test_consistency_across_calls()",
+   "doc": "Одинаковые исходники -> одинаковые замены (кросс-языковая связность)."
+  },
+  {
+   "name": "test_memo_same_namer_stable",
+   "kind": "function",
+   "line": 41,
+   "end": 47,
+   "sig": "def test_memo_same_namer_stable()",
+   "doc": ""
+  },
+  {
+   "name": "test_full_name_type_aware",
+   "kind": "function",
+   "line": 50,
+   "end": 56,
+   "sig": "def test_full_name_type_aware()",
+   "doc": ""
+  },
+  {
+   "name": "test_full_name_context_prefix",
+   "kind": "function",
+   "line": 59,
+   "end": 63,
+   "sig": "def test_full_name_context_prefix()",
+   "doc": ""
+  },
+  {
+   "name": "test_full_name_uniqueness",
+   "kind": "function",
+   "line": 66,
+   "end": 69,
+   "sig": "def test_full_name_uniqueness()",
+   "doc": ""
+  },
+  {
+   "name": "test_mask_text",
+   "kind": "function",
+   "line": 72,
+   "end": 76,
+   "sig": "def test_mask_text()",
+   "doc": ""
+  },
+  {
+   "name": "test_segment_mask_nested_fragment_keeps_rest",
+   "kind": "function",
+   "line": 79,
+   "end": 83,
+   "sig": "def test_segment_mask_nested_fragment_keeps_rest()",
+   "doc": ""
+  },
+  {
+   "name": "test_segment_mask_case_follows_identifier",
+   "kind": "function",
+   "line": 86,
+   "end": 89,
+   "sig": "def test_segment_mask_case_follows_identifier()",
+   "doc": ""
+  },
+  {
+   "name": "test_split_segments_cyrillic",
+   "kind": "function",
+   "line": 92,
+   "end": 95,
+   "sig": "def test_split_segments_cyrillic()",
+   "doc": ""
+  },
+  {
+   "name": "test_segment_mask_cyrillic",
+   "kind": "function",
+   "line": 98,
+   "end": 104,
+   "sig": "def test_segment_mask_cyrillic()",
+   "doc": ""
+  },
+  {
+   "name": "test_segment_mask_short_word_whole_segment_only",
+   "kind": "function",
+   "line": 107,
+   "end": 112,
+   "sig": "def test_segment_mask_short_word_whole_segment_only()",
+   "doc": ""
+  },
+  {
+   "name": "test_mask_text_nested_in_cyrillic_word",
+   "kind": "function",
+   "line": 115,
+   "end": 120,
+   "sig": "def test_mask_text_nested_in_cyrillic_word()",
+   "doc": ""
+  },
+  {
+   "name": "test_full_name_cyrillic_type_suffix",
+   "kind": "function",
+   "line": 123,
+   "end": 127,
+   "sig": "def test_full_name_cyrillic_type_suffix()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "app.engine.keywords",
+  "app.engine.namer"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/keywords.py",
+  "app/engine/namer.py"
+ ]
+}

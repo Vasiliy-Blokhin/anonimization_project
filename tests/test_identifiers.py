@@ -47,3 +47,19 @@ def test_no_overlap_spans():
     spans = sorted((o.start, o.end, o.kind) for o in occ if o.kind in ("string", "comment"))
     for (s1, e1, _), (s2, e2, _) in zip(spans, spans[1:]):
         assert e1 <= s2
+
+
+def test_extract_cyrillic_identifiers():
+    code = 'реактор_блока = "SELECT имя FROM реакторы"  # комментарий реактор\n'
+    occ = extract_occurrences(code, "py")
+    idents = {o.text for o in occ if o.kind == "identifier"}
+    assert "реактор_блока" in idents
+    assert "реакторы" not in idents and "имя" not in idents  # внутри строки
+    for o in occ:
+        if o.kind == "identifier":
+            assert code[o.start:o.end] == o.text
+
+
+def test_endpoints_cyrillic():
+    hits = find_endpoints('"/api/реакторы/{id}"')
+    assert hits and "реакторы" in hits[0][2]

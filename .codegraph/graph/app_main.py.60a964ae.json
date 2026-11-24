@@ -1,0 +1,47 @@
+{
+ "path": "app/main.py",
+ "lang": "python",
+ "hash": "85846dc5d4c4942f150ae976e04fb3bbcabfeae0",
+ "size": 845,
+ "tokens_est": 212,
+ "symbols": [
+  {
+   "name": "app",
+   "kind": "const",
+   "line": 12,
+   "end": 12,
+   "sig": "app = FastAPI(title='Сервис обезличивания проектов', version=__ver",
+   "doc": ""
+  },
+  {
+   "name": "index",
+   "kind": "function",
+   "line": 22,
+   "end": 23,
+   "sig": "def index()",
+   "doc": ""
+  },
+  {
+   "name": "instruction",
+   "kind": "function",
+   "line": 27,
+   "end": 31,
+   "sig": "def instruction()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "fastapi",
+  "fastapi.responses",
+  "fastapi.staticfiles",
+  ".",
+  ".api.routes",
+  ".config"
+ ],
+ "links": [],
+ "imports": [
+  "app/__init__.py",
+  "app/config.py"
+ ]
+}

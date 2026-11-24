@@ -83,4 +83,45 @@ def client(manager):
     return TestClient(app)
 
 
+class FakeStorage:
+    """Журнал в памяти: применение и восстановление замен без PostgreSQL."""
+
+    def __init__(self):
+        self.changes: list[dict] = []
+        self.backups: list[tuple[str, str]] = []
+        self._next = 0
+
+    def save_file_backup(self, path: str, content: str, session_id: int) -> None:
+        self.backups.append((path, content))
+
+    def add_change(self, *, session_id: int, scope: str, path: str, kind: str,
+                   original: str, replaced: str, line: int | None = None,
+                   occurrences: int = 1) -> int:
+        self._next += 1
+        self.changes.append({
+            "id": self._next, "session_id": session_id, "scope": scope, "path": path,
+            "kind": kind, "original": original, "replaced": replaced, "line": line,
+            "occurrences": occurrences, "status": "applied"})
+        return self._next
+
+    def list_changes(self, *, scope: str | None = None, status: str | None = None,
+                     limit: int = 500, offset: int = 0) -> list[dict]:
+        items = [c for c in self.changes
+                 if (not scope or c["scope"] == scope)
+                 and (not status or c["status"] == status)]
+        return items[offset:offset + limit]
+
+    def mark_changes_restored(self, change_ids: list[int]) -> int:
+        done = [c for c in self.changes
+                if c["id"] in change_ids and c["status"] == "applied"]
+        for c in done:
+            c["status"] = "restored"
+        return len(done)
+
+
+@pytest.fixture()
+def fake_storage() -> FakeStorage:
+    return FakeStorage()
+
+
 KEYWORDS = "reactor, personnel, dosimetry"

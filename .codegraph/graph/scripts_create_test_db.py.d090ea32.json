@@ -1,0 +1,50 @@
+{
+ "path": "scripts/create_test_db.py",
+ "lang": "python",
+ "hash": "d38a8ff7dba8763ebce95a26a7353d7d51570d79",
+ "size": 3346,
+ "tokens_est": 837,
+ "symbols": [
+  {
+   "name": "SCHEMA_SQL",
+   "kind": "const",
+   "line": 19,
+   "end": 19,
+   "sig": "SCHEMA_SQL = (Path(__file__).parent.parent / 'test_projects' / 'demo_back",
+   "doc": ""
+  },
+  {
+   "name": "TRIGGER_SQL",
+   "kind": "const",
+   "line": 22,
+   "end": 22,
+   "sig": "TRIGGER_SQL = \"\\nCREATE OR REPLACE FUNCTION reactor_core.log_assembly_chan",
+   "doc": ""
+  },
+  {
+   "name": "connect_admin",
+   "kind": "function",
+   "line": 37,
+   "end": 41,
+   "sig": "def connect_admin(args, dbname)",
+   "doc": ""
+  },
+  {
+   "name": "main",
+   "kind": "function",
+   "line": 44,
+   "end": 90,
+   "sig": "def main()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "argparse",
+  "sys",
+  "pathlib",
+  "psycopg2"
+ ],
+ "links": [],
+ "imports": []
+}

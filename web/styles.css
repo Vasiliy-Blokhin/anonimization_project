@@ -252,6 +252,29 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 .disabled-block { opacity: .45; pointer-events: none; filter: grayscale(.4); }
 
+/* ---------- ручные правки ---------- */
+input.mono { font-family: Consolas, "Courier New", monospace; }
+.row.checks { gap: 10px 12px; }
+.row.checks .check { margin: 0; flex: 1 1 auto; }
+.manual-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.manual-actions input { width: 280px; }
+.flag {
+  border: 1px solid var(--border); border-radius: 4px; color: var(--muted);
+  font-size: 10px; padding: 1px 5px; margin-right: 4px; white-space: nowrap;
+}
+td.manual-cell { color: var(--text); white-space: nowrap; }
+td.nowrap { white-space: nowrap; }
+.warn {
+  color: #f0c674; font-size: 12.5px; line-height: 1.5; margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.warn.inset, .hint.inset { padding: 4px 20px; margin: 4px 0; }
+.manual-rep .old { text-decoration: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.manual-rep .new { white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { background: rgba(229, 100, 108, .35); color: var(--text); border-radius: 3px; }
+.new mark { background: rgba(53, 196, 141, .3); }
+@media (max-width: 900px) { .manual-actions input { width: 100%; } }
+
 /* ---------- журнал: фильтры одной строкой ---------- */
 .journal-filters { display: flex; gap: 8px; align-items: center; margin-top: 0; }
 .journal-filters select { width: auto; min-width: 128px; padding: 7px 28px 7px 10px; font-size: 13px; }

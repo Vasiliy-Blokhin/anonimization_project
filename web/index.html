@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Обезличивание проектов</title>
   <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
-  <link rel="stylesheet" href="/static/styles.css?v=11">
+  <link rel="stylesheet" href="/static/styles.css?v=12">
 </head>
 <body>
 <header class="topbar">
@@ -25,6 +25,7 @@
 <nav class="tabs" id="mainTabs">
   <button class="tab active" data-tab="search">Параметры поиска</button>
   <button class="tab" data-tab="code">Кодовая база</button>
+  <button class="tab" data-tab="manual">Ручные правки</button>
   <button class="tab locked" data-tab="db" id="tabBtnDb" title="Сначала проверьте подключение в «Параметрах поиска»">🔒 База данных</button>
   <button class="tab" data-tab="journal">Журнал</button>
   <button class="tab" data-tab="projects">Проекты</button>
@@ -149,6 +150,63 @@
     </div>
   </section>
 
+  <!-- ======================= РУЧНЫЕ ПРАВКИ ======================= -->
+  <section id="tab-manual" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Новая правка</h3>
+        <p class="hint">Замена «найти → заменить» в файле, каталоге или по маске. Правки попадают в журнал — их можно отменить и повторить.</p>
+        <label>Файл, каталог или маска<input id="manualTarget" list="manualFiles" placeholder="src/main.py · config · **/*.sql"></label>
+        <datalist id="manualFiles"></datalist>
+        <small class="hint">путь относительно корня проекта; несколько — через «;». * — внутри каталога, ** — на любую глубину.</small>
+        <small class="hint" id="manualRoot"></small>
+        <div class="form-grid">
+          <label>Найти<input id="manualFind" class="mono" placeholder="текст или регулярное выражение"></label>
+          <label>Заменить на<input id="manualReplace" class="mono" placeholder="пусто — удалить найденное"></label>
+        </div>
+        <div class="row checks">
+          <label class="check">
+            <input type="checkbox" id="manualRegex">
+            <span>Регулярное выражение<small>синтаксис Python; группы в замене — \1, \g&lt;имя&gt;</small>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="manualCase">
+            <span>Учитывать регистр</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="manualWords">
+            <span>Только целые слова</span>
+          </label>
+        </div>
+        <div class="row">
+          <button id="btnManualAdd" class="btn primary">Добавить в список</button>
+          <button id="btnManualFormClear" class="btn">Очистить поля</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Список правок <span id="manualRulesBadge" class="badge"></span></h3>
+        <div id="manualRules" class="plan-list"></div>
+        <label>Пакетное добавление<textarea id="manualBatch" rows="3" placeholder="старое => новое&#10;одна пара на строку"></textarea><small class="hint">файл и флаги берутся из формы выше; крайние пробелы пар обрезаются</small></label>
+        <div class="row">
+          <button id="btnManualBatch" class="btn">Добавить строками</button>
+          <button id="btnManualClear" class="btn">Очистить список</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row spread" style="margin-top:0">
+        <h3>Предпросмотр <span id="manualBadge" class="badge"></span></h3>
+        <div class="manual-actions">
+          <input id="manualIterLabel" placeholder="Название итерации (необязательно)">
+          <button id="btnManualPreview" class="btn primary">Проверить</button>
+          <button id="btnManualApply" class="btn accent" disabled>Применить правки</button>
+        </div>
+      </div>
+      <p class="hint">«Проверить» показывает, какие строки изменят правки. «Применить» записывает файлы и журнал. Если после удаления строка остаётся пустой, она убирается целиком.</p>
+      <div id="manualPreview" class="plan-list"><p class="hint">Добавьте правки в список и нажмите «Проверить».</p></div>
+    </div>
+  </section>
+
   <!-- ======================= БАЗА ДАННЫХ ======================= -->
   <section id="tab-db" class="panel">
     <div id="dbLockedNote" class="locked-note" style="display:none">
@@ -257,6 +315,6 @@
 </main>
 
 <div id="toast" class="toast"></div>
-<script src="/static/app.js?v=12"></script>
+<script src="/static/app.js?v=13"></script>
 </body>
 </html>

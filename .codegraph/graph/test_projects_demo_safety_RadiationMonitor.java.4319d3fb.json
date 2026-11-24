@@ -1,0 +1,52 @@
+{
+ "path": "test_projects/demo_safety/RadiationMonitor.java",
+ "lang": "java",
+ "hash": "425759650758c5bfab625e8c7f8397086fa0512e",
+ "size": 1983,
+ "tokens_est": 496,
+ "symbols": [
+  {
+   "name": "DosimetryRecord",
+   "kind": "function",
+   "line": 19,
+   "end": 19,
+   "sig": "DosimetryRecord(int personnelId, double doseMsv, LocalDate measurementDate, )",
+   "doc": "this.personnelId = personnelId;"
+  },
+  {
+   "name": "addDosimetryRecord",
+   "kind": "function",
+   "line": 29,
+   "end": 29,
+   "sig": "addDosimetryRecord(DosimetryRecord record)",
+   "doc": "dosimetryRecords.add(record);"
+  },
+  {
+   "name": "getAnnualPersonnelDose",
+   "kind": "function",
+   "line": 34,
+   "end": 34,
+   "sig": "getAnnualPersonnelDose(int personnelId, int year)",
+   "doc": "return dosimetryRecords.stream()"
+  },
+  {
+   "name": "isPersonnelDoseExceeded",
+   "kind": "function",
+   "line": 42,
+   "end": 42,
+   "sig": "isPersonnelDoseExceeded(int personnelId, int year, double doseLimitMsv)",
+   "doc": "return getAnnualPersonnelDose(personnelId, year) > doseLimitMsv;"
+  },
+  {
+   "name": "main",
+   "kind": "function",
+   "line": 46,
+   "end": 46,
+   "sig": "main(String[] args)",
+   "doc": "D44Monitor monitor = new D44Monitor();"
+  }
+ ],
+ "imports_raw": [],
+ "links": [],
+ "imports": []
+}

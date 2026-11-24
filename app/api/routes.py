@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -10,6 +11,7 @@ from pydantic import BaseModel
 from ..ai import AiError, AiManagerClient
 from ..engine.codebase import CodebaseEngine, ScanOptions, ScanResult
 from ..engine.keywords import KeywordSet
+from ..engine.manual import ManualEngine, ManualPlan, ManualRule
 from ..engine.namer import NeutralNamer
 from ..engine.pgdb import PgConnectionParams, PgEngine, PgError
 from ..settings import load_settings, save_settings
@@ -19,6 +21,9 @@ router = APIRouter(prefix="/api")
 
 # Кэш планов сканирования (односеансовый контур — одна копия сервиса)
 _plan_cache: dict[str, ScanResult] = {}
+
+# Кэш предпросмотров ручных правок: применение — только по показанному плану
+_manual_cache: dict[str, ManualPlan] = {}
 
 _manager_cache: dict[str, ProjectManager] = {}
 
@@ -421,6 +426,79 @@ def code_restore(slug: str) -> dict:
         session_id = storage.create_session("code", "restore")
         engine = CodebaseEngine(project["root_dir"], KeywordSet.parse("placeholder"))
         result = engine.restore_all(storage)
+        storage.finish_session(session_id, "done" if not result["errors"] else "error", result)
+        return {"session_id": session_id, **result}
+    finally:
+        storage.close()
+
+
+# ---------------------------------------------------------------------------
+# Ручные правки
+# ---------------------------------------------------------------------------
+
+
+class ManualRuleBody(BaseModel):
+    """Одна правка: где искать, что найти и на что заменить."""
+    target: str                 # путь, каталог или маска; несколько — через «;»
+    find: str
+    replace: str = ""
+    regex: bool = False
+    case_sensitive: bool = False
+    whole_words: bool = False
+
+
+class ManualPreviewBody(BaseModel):
+    rules: list[ManualRuleBody]
+
+
+class ManualApplyBody(BaseModel):
+    preview_id: str
+    label: str = ""
+
+
+@router.get("/projects/{slug}/files")
+def project_files(slug: str, q: str = "", limit: int = 1000) -> dict:
+    """Файлы проекта — подсказка для поля «Файл, каталог или маска»."""
+    project = _project_or_404(slug)
+    files = ManualEngine(project["root_dir"]).project_files()
+    if q:
+        needle = q.lower()
+        files = [f for f in files if needle in f.lower()]
+    return {"root": project["root_dir"], "total": len(files),
+            "files": files[:max(1, min(limit, 5000))]}
+
+
+@router.post("/projects/{slug}/manual/preview")
+def manual_preview(slug: str, body: ManualPreviewBody) -> dict:
+    """Предпросмотр ручных правок: файлы, число замен, примеры строк, предупреждения."""
+    project = _project_or_404(slug)
+    if not body.rules:
+        raise HTTPException(400, "Список правок пуст")
+    try:
+        plan = ManualEngine(project["root_dir"]).build_plan(
+            [ManualRule(**rule.dict()) for rule in body.rules])
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    preview_id = uuid.uuid4().hex[:12]
+    _manual_cache[preview_id] = plan
+    return {"preview_id": preview_id, "root": plan.root, "total": plan.total,
+            "files": [f.to_dict() for f in plan.files], "errors": plan.errors}
+
+
+@router.post("/projects/{slug}/manual/apply")
+def manual_apply(slug: str, body: ManualApplyBody) -> dict:
+    """Применить правки показанного предпросмотра: файлы переписываются,
+    каждая изменённая строка попадает в журнал."""
+    project = _project_or_404(slug)
+    plan = _manual_cache.pop(body.preview_id, None)
+    if plan is None:
+        raise HTTPException(400, "Предпросмотр не найден или устарел — нажмите «Проверить» заново")
+    if Path(plan.root) != Path(project["root_dir"]).resolve():
+        raise HTTPException(400, "Предпросмотр относится к другому проекту — нажмите «Проверить» заново")
+    storage = _storage(slug)
+    try:
+        session_id = storage.create_session("code", "manual", body.label)
+        result = ManualEngine(plan.root).apply(plan, storage, session_id)
         storage.finish_session(session_id, "done" if not result["errors"] else "error", result)
         return {"session_id": session_id, **result}
     finally:

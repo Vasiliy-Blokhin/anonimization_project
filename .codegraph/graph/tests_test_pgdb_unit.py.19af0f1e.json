@@ -1,0 +1,141 @@
+{
+ "path": "tests/test_pgdb_unit.py",
+ "lang": "python",
+ "hash": "4c199f9f7ea85b10264fa2c2197a1285df2c1c2e",
+ "size": 6134,
+ "tokens_est": 1534,
+ "symbols": [
+  {
+   "name": "KW",
+   "kind": "const",
+   "line": 8,
+   "end": 8,
+   "sig": "KW = KeywordSet.parse('customer, invoice, billing')",
+   "doc": ""
+  },
+  {
+   "name": "_engine",
+   "kind": "function",
+   "line": 11,
+   "end": 12,
+   "sig": "def _engine()",
+   "doc": ""
+  },
+  {
+   "name": "_fake_catalog",
+   "kind": "function",
+   "line": 15,
+   "end": 32,
+   "sig": "def _fake_catalog()",
+   "doc": ""
+  },
+  {
+   "name": "test_build_plan_selects_keyword_objects",
+   "kind": "function",
+   "line": 35,
+   "end": 55,
+   "sig": "def test_build_plan_selects_keyword_objects(monkeypatch)",
+   "doc": ""
+  },
+  {
+   "name": "test_ddl_preview",
+   "kind": "function",
+   "line": 58,
+   "end": 71,
+   "sig": "def test_ddl_preview(monkeypatch)",
+   "doc": ""
+  },
+  {
+   "name": "test_replace_in_sql",
+   "kind": "function",
+   "line": 74,
+   "end": 84,
+   "sig": "def test_replace_in_sql()",
+   "doc": ""
+  },
+  {
+   "name": "_FakeCursor",
+   "kind": "class",
+   "line": 87,
+   "end": 111,
+   "sig": "class _FakeCursor",
+   "doc": "Минимальный курсор для проверки SQL усечения."
+  },
+  {
+   "name": "__init__",
+   "kind": "method",
+   "line": 90,
+   "end": 94,
+   "sig": "def __init__(self, pk, partitions)",
+   "doc": ""
+  },
+  {
+   "name": "execute",
+   "kind": "method",
+   "line": 96,
+   "end": 105,
+   "sig": "def execute(self, sql, params)",
+   "doc": ""
+  },
+  {
+   "name": "fetchall",
+   "kind": "method",
+   "line": 107,
+   "end": 108,
+   "sig": "def fetchall(self)",
+   "doc": ""
+  },
+  {
+   "name": "fetchone",
+   "kind": "method",
+   "line": 110,
+   "end": 111,
+   "sig": "def fetchone(self)",
+   "doc": ""
+  },
+  {
+   "name": "test_abstract_value_expr_covers_common_types",
+   "kind": "function",
+   "line": 114,
+   "end": 120,
+   "sig": "def test_abstract_value_expr_covers_common_types()",
+   "doc": ""
+  },
+  {
+   "name": "test_truncate_relation_by_primary_key",
+   "kind": "function",
+   "line": 123,
+   "end": 129,
+   "sig": "def test_truncate_relation_by_primary_key()",
+   "doc": ""
+  },
+  {
+   "name": "test_truncate_relation_without_pk_uses_ctid",
+   "kind": "function",
+   "line": 132,
+   "end": 138,
+   "sig": "def test_truncate_relation_without_pk_uses_ctid()",
+   "doc": ""
+  },
+  {
+   "name": "test_truncate_partitioned_parent_delegates_to_partitions",
+   "kind": "function",
+   "line": 141,
+   "end": 147,
+   "sig": "def test_truncate_partitioned_parent_delegates_to_partitions()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "app.engine.keywords",
+  "app.engine.namer",
+  "app.engine.pgdb"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/keywords.py",
+  "app/engine/namer.py",
+  "app/engine/pgdb.py"
+ ]
+}

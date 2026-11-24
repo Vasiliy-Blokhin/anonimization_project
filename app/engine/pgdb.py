@@ -261,11 +261,13 @@ class PgEngine:
     def _replace_in_sql(sql: str, mapping: dict[str, str]) -> str:
         out = sql
         for old in sorted(mapping, key=len, reverse=True):
-            rx = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(old) + r"(?![A-Za-z0-9_])")
+            # границы токена — по Unicode: кириллица рядом с именем тоже «склеивает» его в чужой токен
+            rx = re.compile(r"(?<!\w)" + re.escape(old) + r"(?!\w)")
             out = rx.sub(lambda m, new=mapping[old]: new, out)
         return out
 
-    _SQL_IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+    # буквы любого алфавита (латиница, кириллица), цифры и подчёркивание
+    _SQL_IDENT_RE = re.compile(r"[^\W\d]\w*")
 
     _TYPE_STARTERS = (
         "smallint", "integer", "int", "int2", "int4", "int8", "bigint",

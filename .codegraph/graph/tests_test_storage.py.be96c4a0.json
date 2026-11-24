@@ -1,0 +1,81 @@
+{
+ "path": "tests/test_storage.py",
+ "lang": "python",
+ "hash": "642cf240b29216126d44c50b3424f1fd41b7976a",
+ "size": 3416,
+ "tokens_est": 854,
+ "symbols": [
+  {
+   "name": "pytestmark",
+   "kind": "const",
+   "line": 5,
+   "end": 5,
+   "sig": "pytestmark = requires_pg",
+   "doc": ""
+  },
+  {
+   "name": "test_project_lifecycle",
+   "kind": "function",
+   "line": 8,
+   "end": 17,
+   "sig": "def test_project_lifecycle(manager, tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_separate_db_per_project",
+   "kind": "function",
+   "line": 20,
+   "end": 23,
+   "sig": "def test_separate_db_per_project(manager, tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_db_name_for_ascii",
+   "kind": "function",
+   "line": 26,
+   "end": 30,
+   "sig": "def test_db_name_for_ascii()",
+   "doc": ""
+  },
+  {
+   "name": "test_changes_roundtrip",
+   "kind": "function",
+   "line": 33,
+   "end": 50,
+   "sig": "def test_changes_roundtrip(manager, tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_file_backups",
+   "kind": "function",
+   "line": 53,
+   "end": 61,
+   "sig": "def test_file_backups(manager, tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_pg_object_backups",
+   "kind": "function",
+   "line": 64,
+   "end": 74,
+   "sig": "def test_pg_object_backups(manager, tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_meta",
+   "kind": "function",
+   "line": 77,
+   "end": 84,
+   "sig": "def test_meta(manager, tmp_path)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "app.storage",
+  "conftest"
+ ],
+ "links": [],
+ "imports": [
+  "app/storage.py"
+ ]
+}

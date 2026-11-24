@@ -1,0 +1,223 @@
+{
+ "path": "app/engine/manual.py",
+ "lang": "python",
+ "hash": "119377d75dc5fc6418e7e3adc1696237cbb6f719",
+ "size": 18698,
+ "tokens_est": 4675,
+ "symbols": [
+  {
+   "name": "SAMPLE_LIMIT",
+   "kind": "const",
+   "line": 27,
+   "end": 27,
+   "sig": "SAMPLE_LIMIT = 30",
+   "doc": ""
+  },
+  {
+   "name": "SAMPLE_RADIUS",
+   "kind": "const",
+   "line": 28,
+   "end": 28,
+   "sig": "SAMPLE_RADIUS = 60",
+   "doc": ""
+  },
+  {
+   "name": "GLOB_CHARS",
+   "kind": "const",
+   "line": 29,
+   "end": 29,
+   "sig": "GLOB_CHARS = '*?['",
+   "doc": ""
+  },
+  {
+   "name": "ManualRule",
+   "kind": "class",
+   "line": 33,
+   "end": 69,
+   "sig": "class ManualRule",
+   "doc": "Одна правка: где искать, что найти и на что заменить."
+  },
+  {
+   "name": "pattern",
+   "kind": "method",
+   "line": 42,
+   "end": 53,
+   "sig": "def pattern(self)",
+   "doc": "Скомпилированный поиск. ValueError — некорректная правка."
+  },
+  {
+   "name": "substitute",
+   "kind": "method",
+   "line": 55,
+   "end": 64,
+   "sig": "def substitute(self, m)",
+   "doc": "Текст, который встанет на место совпадения."
+  },
+  {
+   "name": "_check_replace",
+   "kind": "method",
+   "line": 67,
+   "end": 69,
+   "sig": "def _check_replace(new)",
+   "doc": ""
+  },
+  {
+   "name": "ManualFile",
+   "kind": "class",
+   "line": 73,
+   "end": 87,
+   "sig": "class ManualFile",
+   "doc": "Правки одного файла: результат и записи журнала."
+  },
+  {
+   "name": "to_dict",
+   "kind": "method",
+   "line": 85,
+   "end": 87,
+   "sig": "def to_dict(self)",
+   "doc": ""
+  },
+  {
+   "name": "ManualPlan",
+   "kind": "class",
+   "line": 91,
+   "end": 98,
+   "sig": "class ManualPlan",
+   "doc": ""
+  },
+  {
+   "name": "total",
+   "kind": "method",
+   "line": 97,
+   "end": 98,
+   "sig": "def total(self)",
+   "doc": ""
+  },
+  {
+   "name": "_glob_regex",
+   "kind": "function",
+   "line": 101,
+   "end": 121,
+   "sig": "def _glob_regex(pattern)",
+   "doc": "Маска в духе gitignore: * — внутри каталога, ** — на любую глубину."
+  },
+  {
+   "name": "_snippet",
+   "kind": "function",
+   "line": 124,
+   "end": 130,
+   "sig": "def _snippet(line, start, length)",
+   "doc": "Фрагмент строки вокруг совпадения: (текст, офсет совпадения в нём)."
+  },
+  {
+   "name": "_clip",
+   "kind": "function",
+   "line": 133,
+   "end": 135,
+   "sig": "def _clip(text, limit)",
+   "doc": ""
+  },
+  {
+   "name": "_digest",
+   "kind": "function",
+   "line": 138,
+   "end": 139,
+   "sig": "def _digest(text)",
+   "doc": ""
+  },
+  {
+   "name": "ManualEngine",
+   "kind": "class",
+   "line": 142,
+   "end": 314,
+   "sig": "class ManualEngine",
+   "doc": ""
+  },
+  {
+   "name": "__init__",
+   "kind": "method",
+   "line": 143,
+   "end": 145,
+   "sig": "def __init__(self, root)",
+   "doc": ""
+  },
+  {
+   "name": "project_files",
+   "kind": "method",
+   "line": 149,
+   "end": 151,
+   "sig": "def project_files(self)",
+   "doc": "Файлы проекта, обрабатываемые сервисом (без игнорируемых и двоичных)."
+  },
+  {
+   "name": "_targets",
+   "kind": "method",
+   "line": 153,
+   "end": 198,
+   "sig": "def _targets(self, target, errors)",
+   "doc": "Файлы правки по пути, каталогу или маске — только внутри корня проекта."
+  },
+  {
+   "name": "build_plan",
+   "kind": "method",
+   "line": 202,
+   "end": 220,
+   "sig": "def build_plan(self, rules)",
+   "doc": "План по текущему состоянию файлов. ValueError — некорректная правка."
+  },
+  {
+   "name": "_plan_file",
+   "kind": "method",
+   "line": 222,
+   "end": 244,
+   "sig": "def _plan_file(self, path, rules)",
+   "doc": ""
+  },
+  {
+   "name": "_find_edits",
+   "kind": "method",
+   "line": 247,
+   "end": 266,
+   "sig": "def _find_edits(text, rules)",
+   "doc": "Все совпадения всех правок: [(начало, конец, замена)] и число перекрытых."
+  },
+  {
+   "name": "apply",
+   "kind": "method",
+   "line": 270,
+   "end": 314,
+   "sig": "def apply(self, plan, storage, session_id)",
+   "doc": "Применить план: файлы переписываются, в журнал пишется одна запись на"
+  },
+  {
+   "name": "_journal",
+   "kind": "function",
+   "line": 317,
+   "end": 412,
+   "sig": "def _journal(text, new_content, edits, skipped)",
+   "doc": "Записи журнала и примеры для предпросмотра."
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "hashlib",
+  "os",
+  "re",
+  "bisect",
+  "collections",
+  "dataclasses",
+  "pathlib",
+  "typing",
+  "..config",
+  ".codebase",
+  ".keywords",
+  ".textio"
+ ],
+ "links": [],
+ "imports": [
+  "app/config.py",
+  "app/engine/codebase.py",
+  "app/engine/keywords.py",
+  "app/engine/textio.py"
+ ]
+}

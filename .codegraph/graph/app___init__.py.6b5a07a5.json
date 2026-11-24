@@ -1,0 +1,20 @@
+{
+ "path": "app/__init__.py",
+ "lang": "python",
+ "hash": "2b651361ac976acf2818be88164aa82bd584da0e",
+ "size": 332,
+ "tokens_est": 83,
+ "symbols": [
+  {
+   "name": "__version__",
+   "kind": "const",
+   "line": 11,
+   "end": 11,
+   "sig": "__version__ = '1.0.0'",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [],
+ "links": [],
+ "imports": []
+}

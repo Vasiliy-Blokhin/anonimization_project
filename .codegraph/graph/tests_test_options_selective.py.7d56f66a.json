@@ -1,0 +1,158 @@
+{
+ "path": "tests/test_options_selective.py",
+ "lang": "python",
+ "hash": "b1e1f8232e964fe0958fb9bb485f7f8d5c6cc3ce",
+ "size": 11224,
+ "tokens_est": 2806,
+ "symbols": [
+  {
+   "name": "pytestmark",
+   "kind": "const",
+   "line": 16,
+   "end": 16,
+   "sig": "pytestmark = requires_pg",
+   "doc": ""
+  },
+  {
+   "name": "PY_SAMPLE",
+   "kind": "const",
+   "line": 23,
+   "end": 23,
+   "sig": "PY_SAMPLE = '\"\"\"Модуль работы с customer в системе invoice.\"\"\"\\n\\n\\ndef ",
+   "doc": ""
+  },
+  {
+   "name": "_engine",
+   "kind": "function",
+   "line": 32,
+   "end": 35,
+   "sig": "def _engine(tmp_path, code, options)",
+   "doc": ""
+  },
+  {
+   "name": "test_options_skip_comments_and_docstrings",
+   "kind": "function",
+   "line": 38,
+   "end": 43,
+   "sig": "def test_options_skip_comments_and_docstrings(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_options_remove_comment_and_docstring",
+   "kind": "function",
+   "line": 46,
+   "end": 59,
+   "sig": "def test_options_remove_comment_and_docstring(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_options_mask_inside_when_not_removing",
+   "kind": "function",
+   "line": 62,
+   "end": 70,
+   "sig": "def test_options_mask_inside_when_not_removing(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_session_label_and_selective_code_restore",
+   "kind": "function",
+   "line": 77,
+   "end": 112,
+   "sig": "def test_session_label_and_selective_code_restore(client, sample_repo)",
+   "doc": ""
+  },
+  {
+   "name": "test_search_settings_roundtrip",
+   "kind": "function",
+   "line": 115,
+   "end": 130,
+   "sig": "def test_search_settings_roundtrip(client, sample_repo)",
+   "doc": ""
+  },
+  {
+   "name": "test_semantic_mode_requires_ai",
+   "kind": "function",
+   "line": 133,
+   "end": 144,
+   "sig": "def test_semantic_mode_requires_ai(client, sample_repo, monkeypatch)",
+   "doc": "Режим «по смыслу» без настроенного ИИ должен отказать понятной ошибкой."
+  },
+  {
+   "name": "DB",
+   "kind": "const",
+   "line": 151,
+   "end": 151,
+   "sig": "DB = 'anonym_test_selective'",
+   "doc": ""
+  },
+  {
+   "name": "SCHEMA_SQL",
+   "kind": "const",
+   "line": 153,
+   "end": 153,
+   "sig": "SCHEMA_SQL = (Path(__file__).resolve().parent.parent / 'test_projects' / ",
+   "doc": ""
+  },
+  {
+   "name": "TRIGGER_SQL",
+   "kind": "const",
+   "line": 156,
+   "end": 156,
+   "sig": "TRIGGER_SQL = '\\nCREATE OR REPLACE FUNCTION reactor_core.log_assembly_chan",
+   "doc": ""
+  },
+  {
+   "name": "_params",
+   "kind": "function",
+   "line": 170,
+   "end": 178,
+   "sig": "def _params(dbname)",
+   "doc": ""
+  },
+  {
+   "name": "pg_selective",
+   "kind": "function",
+   "line": 182,
+   "end": 216,
+   "sig": "def pg_selective(manager)",
+   "doc": "Живая БД атомной тематики без финального restore."
+  },
+  {
+   "name": "test_db_selective_restore",
+   "kind": "function",
+   "line": 219,
+   "end": 271,
+   "sig": "def test_db_selective_restore(pg_selective, manager)",
+   "doc": ""
+  },
+  {
+   "name": "tables",
+   "kind": "function",
+   "line": 224,
+   "end": 230,
+   "sig": "def tables()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "os",
+  "pathlib",
+  "psycopg2",
+  "pytest",
+  "app.engine.codebase",
+  "app.engine.keywords",
+  "app.engine.namer",
+  "conftest",
+  "app.api",
+  "app.engine.pgdb"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/codebase.py",
+  "app/engine/keywords.py",
+  "app/engine/namer.py",
+  "app/api/__init__.py",
+  "app/engine/pgdb.py"
+ ]
+}

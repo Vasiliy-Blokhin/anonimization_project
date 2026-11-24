@@ -1,0 +1,28 @@
+{
+ "path": "test_projects/demo_frontend/src/render.js",
+ "lang": "js",
+ "hash": "f44cdd9aacb22892a8b83c8622edafacd312062c",
+ "size": 1538,
+ "tokens_est": 385,
+ "symbols": [
+  {
+   "name": "renderD40Units",
+   "kind": "function",
+   "line": 9,
+   "end": 9,
+   "sig": "renderD40Units(container)",
+   "doc": "const d41Units = await fetchD37UnitList();"
+  },
+  {
+   "name": "renderPersonnelTable",
+   "kind": "function",
+   "line": 27,
+   "end": 27,
+   "sig": "renderPersonnelTable(container)",
+   "doc": "const personnel = await fetchPersonnel();"
+  }
+ ],
+ "imports_raw": [],
+ "links": [],
+ "imports": []
+}

@@ -1,0 +1,97 @@
+{
+ "path": "scripts/e2e_check.py",
+ "lang": "python",
+ "hash": "c25673efb059cc6c47a599fd5c4c7a2193f2a328",
+ "size": 6700,
+ "tokens_est": 1675,
+ "symbols": [
+  {
+   "name": "BASE",
+   "kind": "const",
+   "line": 17,
+   "end": 17,
+   "sig": "BASE = 'http://127.0.0.1:7101'",
+   "doc": ""
+  },
+  {
+   "name": "ROOT",
+   "kind": "const",
+   "line": 18,
+   "end": 18,
+   "sig": "ROOT = Path(__file__).resolve().parent.parent",
+   "doc": ""
+  },
+  {
+   "name": "PG_HOST",
+   "kind": "const",
+   "line": 23,
+   "end": 23,
+   "sig": "PG_HOST = os.environ.get('PGHOST', 'localhost')",
+   "doc": ""
+  },
+  {
+   "name": "PG_PORT",
+   "kind": "const",
+   "line": 24,
+   "end": 24,
+   "sig": "PG_PORT = int(os.environ.get('PGPORT', '5432'))",
+   "doc": ""
+  },
+  {
+   "name": "PG_USER",
+   "kind": "const",
+   "line": 25,
+   "end": 25,
+   "sig": "PG_USER = os.environ.get('PGUSER', 'postgres')",
+   "doc": ""
+  },
+  {
+   "name": "PG_PASSWORD",
+   "kind": "const",
+   "line": 26,
+   "end": 26,
+   "sig": "PG_PASSWORD = os.environ.get('PGPASSWORD', '')",
+   "doc": ""
+  },
+  {
+   "name": "AI_URL",
+   "kind": "const",
+   "line": 27,
+   "end": 27,
+   "sig": "AI_URL = os.environ.get('AI_MANAGER_URL', 'https://iox-ai-manager.duc",
+   "doc": ""
+  },
+  {
+   "name": "call",
+   "kind": "function",
+   "line": 31,
+   "end": 37,
+   "sig": "def call(method, path, body)",
+   "doc": ""
+  },
+  {
+   "name": "main",
+   "kind": "function",
+   "line": 40,
+   "end": 144,
+   "sig": "def main()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "json",
+  "os",
+  "shutil",
+  "subprocess",
+  "sys",
+  "tempfile",
+  "pathlib",
+  "urllib.parse",
+  "urllib.request",
+  "dotenv",
+  "psycopg2"
+ ],
+ "links": [],
+ "imports": []
+}

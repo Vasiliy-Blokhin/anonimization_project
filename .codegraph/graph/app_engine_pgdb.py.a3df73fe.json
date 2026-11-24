@@ -1,0 +1,327 @@
+{
+ "path": "app/engine/pgdb.py",
+ "lang": "python",
+ "hash": "eaad5b49f7ee27c803ca85597f639acb2e9eb793",
+ "size": 50141,
+ "tokens_est": 12536,
+ "symbols": [
+  {
+   "name": "SYSTEM_SCHEMAS",
+   "kind": "const",
+   "line": 42,
+   "end": 42,
+   "sig": "SYSTEM_SCHEMAS = ('pg_catalog', 'information_schema', 'pg_toast')",
+   "doc": ""
+  },
+  {
+   "name": "PgError",
+   "kind": "class",
+   "line": 45,
+   "end": 46,
+   "sig": "class PgError(Exception)",
+   "doc": ""
+  },
+  {
+   "name": "PgConnectionParams",
+   "kind": "class",
+   "line": 50,
+   "end": 65,
+   "sig": "class PgConnectionParams",
+   "doc": ""
+  },
+  {
+   "name": "from_dict",
+   "kind": "method",
+   "line": 58,
+   "end": 65,
+   "sig": "def from_dict(cls, data)",
+   "doc": ""
+  },
+  {
+   "name": "DbObject",
+   "kind": "class",
+   "line": 69,
+   "end": 83,
+   "sig": "class DbObject",
+   "doc": ""
+  },
+  {
+   "name": "qualified",
+   "kind": "method",
+   "line": 78,
+   "end": 83,
+   "sig": "def qualified(self)",
+   "doc": ""
+  },
+  {
+   "name": "DbPlan",
+   "kind": "class",
+   "line": 87,
+   "end": 123,
+   "sig": "class DbPlan",
+   "doc": ""
+  },
+  {
+   "name": "by_kind",
+   "kind": "method",
+   "line": 90,
+   "end": 91,
+   "sig": "def by_kind(self, kind)",
+   "doc": ""
+  },
+  {
+   "name": "ddl_preview",
+   "kind": "method",
+   "line": 93,
+   "end": 123,
+   "sig": "def ddl_preview(self)",
+   "doc": ""
+  },
+  {
+   "name": "PgEngine",
+   "kind": "class",
+   "line": 126,
+   "end": 1049,
+   "sig": "class PgEngine",
+   "doc": ""
+  },
+  {
+   "name": "__init__",
+   "kind": "method",
+   "line": 127,
+   "end": 131,
+   "sig": "def __init__(self, params, keywords, namer)",
+   "doc": ""
+  },
+  {
+   "name": "connect",
+   "kind": "method",
+   "line": 135,
+   "end": 148,
+   "sig": "def connect(self)",
+   "doc": ""
+  },
+  {
+   "name": "test_connection",
+   "kind": "method",
+   "line": 150,
+   "end": 155,
+   "sig": "def test_connection(self)",
+   "doc": ""
+  },
+  {
+   "name": "introspect",
+   "kind": "method",
+   "line": 159,
+   "end": 235,
+   "sig": "def introspect(self, conn)",
+   "doc": ""
+  },
+  {
+   "name": "build_plan",
+   "kind": "method",
+   "line": 239,
+   "end": 256,
+   "sig": "def build_plan(self, conn)",
+   "doc": ""
+  },
+  {
+   "name": "touched",
+   "kind": "method",
+   "line": 243,
+   "end": 244,
+   "sig": "def touched(name)",
+   "doc": ""
+  },
+  {
+   "name": "_replace_in_sql",
+   "kind": "method",
+   "line": 261,
+   "end": 267,
+   "sig": "def _replace_in_sql(sql, mapping)",
+   "doc": ""
+  },
+  {
+   "name": "_SQL_IDENT_RE",
+   "kind": "const",
+   "line": 270,
+   "end": 270,
+   "sig": "_SQL_IDENT_RE = re.compile('[^\\\\W\\\\d]\\\\w*')",
+   "doc": ""
+  },
+  {
+   "name": "_TYPE_STARTERS",
+   "kind": "const",
+   "line": 272,
+   "end": 272,
+   "sig": "_TYPE_STARTERS = ('smallint', 'integer', 'int', 'int2', 'int4', 'int8', 'bigi",
+   "doc": ""
+  },
+  {
+   "name": "_strip_arg_names",
+   "kind": "method",
+   "line": 282,
+   "end": 300,
+   "sig": "def _strip_arg_names(cls, identity_args)",
+   "doc": "'p_customer_id integer, amount numeric(12,2)' -> 'integer, numeric(12,2)'."
+  },
+  {
+   "name": "_anonymize_sql",
+   "kind": "method",
+   "line": 302,
+   "end": 319,
+   "sig": "def _anonymize_sql(self, sql, mapping)",
+   "doc": "Заменить известные имена и замаскировать остальные идентификаторы"
+  },
+  {
+   "name": "mask",
+   "kind": "method",
+   "line": 307,
+   "end": 310,
+   "sig": "def mask(m)",
+   "doc": ""
+  },
+  {
+   "name": "stash",
+   "kind": "method",
+   "line": 314,
+   "end": 316,
+   "sig": "def stash(m)",
+   "doc": ""
+  },
+  {
+   "name": "_rename_mapping",
+   "kind": "method",
+   "line": 321,
+   "end": 325,
+   "sig": "def _rename_mapping(self, plan)",
+   "doc": ""
+  },
+  {
+   "name": "_q",
+   "kind": "method",
+   "line": 328,
+   "end": 329,
+   "sig": "def _q(ident)",
+   "doc": ""
+  },
+  {
+   "name": "_ABSTRACT_VALUE_EXPRS",
+   "kind": "const",
+   "line": 333,
+   "end": 333,
+   "sig": "_ABSTRACT_VALUE_EXPRS = {'int2': '(random() * 32767)::int2', 'int4': '(random() * 21",
+   "doc": ""
+  },
+  {
+   "name": "_abstract_value_expr",
+   "kind": "method",
+   "line": 369,
+   "end": 371,
+   "sig": "def _abstract_value_expr(cls, udt_name)",
+   "doc": "SQL-выражение абстрактного значения для udt_name (NULL по умолчанию)."
+  },
+  {
+   "name": "_truncate_relation",
+   "kind": "method",
+   "line": 376,
+   "end": 413,
+   "sig": "def _truncate_relation(cur, q, sch, tbl, relkind, limit)",
+   "doc": "Удалить «лишние» строки; вернуть число удалённых."
+  },
+  {
+   "name": "apply",
+   "kind": "method",
+   "line": 417,
+   "end": 734,
+   "sig": "def apply(self, storage, session_id, replace_data, truncate_rows)",
+   "doc": ""
+  },
+  {
+   "name": "restore",
+   "kind": "method",
+   "line": 738,
+   "end": 900,
+   "sig": "def restore(self, storage, session_id)",
+   "doc": ""
+  },
+  {
+   "name": "restore_change",
+   "kind": "method",
+   "line": 904,
+   "end": 1025,
+   "sig": "def restore_change(self, storage, change)",
+   "doc": "Отменить переименование одного объекта (applied → original) или"
+  },
+  {
+   "name": "current_of",
+   "kind": "method",
+   "line": 918,
+   "end": 922,
+   "sig": "def current_of(k, original)",
+   "doc": ""
+  },
+  {
+   "name": "table_current",
+   "kind": "method",
+   "line": 924,
+   "end": 928,
+   "sig": "def table_current(at_apply)",
+   "doc": ""
+  },
+  {
+   "name": "schema_current",
+   "kind": "method",
+   "line": 930,
+   "end": 934,
+   "sig": "def schema_current(at_apply)",
+   "doc": ""
+  },
+  {
+   "name": "current_mapping",
+   "kind": "method",
+   "line": 942,
+   "end": 950,
+   "sig": "def current_mapping(exclude)",
+   "doc": "Оригинальное имя → текущее в БД (с учётом статусов записей)."
+  },
+  {
+   "name": "rewrite_refs",
+   "kind": "method",
+   "line": 952,
+   "end": 963,
+   "sig": "def rewrite_refs(sql, mapping)",
+   "doc": "Заменить ссылки на объекты, не трогая строковые литералы."
+  },
+  {
+   "name": "stash",
+   "kind": "method",
+   "line": 956,
+   "end": 958,
+   "sig": "def stash(m)",
+   "doc": ""
+  },
+  {
+   "name": "_drop_object",
+   "kind": "method",
+   "line": 1028,
+   "end": 1049,
+   "sig": "def _drop_object(cur, kind, schema, name)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "re",
+  "dataclasses",
+  "typing",
+  "psycopg2",
+  ".keywords",
+  ".namer"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/keywords.py",
+  "app/engine/namer.py"
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "path": "test_projects/demo_safety/PersonnelAccessService.java",
+ "lang": "java",
+ "hash": "4f4083624e2a329a51b7522622a48ff44913d4cc",
+ "size": 846,
+ "tokens_est": 212,
+ "symbols": [
+  {
+   "name": "PersonnelAccessPermit",
+   "kind": "function",
+   "line": 16,
+   "end": 16,
+   "sig": "PersonnelAccessPermit(int personnelId, String zone, LocalDate validUntil)",
+   "doc": "this.personnelId = personnelId;"
+  },
+  {
+   "name": "hasValidPermit",
+   "kind": "function",
+   "line": 23,
+   "end": 23,
+   "sig": "hasValidPermit(List<PersonnelAccessPermit> permits, int personnelId, String)",
+   "doc": "return permits.stream()"
+  }
+ ],
+ "imports_raw": [],
+ "links": [],
+ "imports": []
+}

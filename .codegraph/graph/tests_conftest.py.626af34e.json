@@ -1,0 +1,166 @@
+{
+ "path": "tests/conftest.py",
+ "lang": "python",
+ "hash": "098298024b6316f42ff233c326c4033be70a8b20",
+ "size": 4030,
+ "tokens_est": 1008,
+ "symbols": [
+  {
+   "name": "PROJECT_ROOT",
+   "kind": "const",
+   "line": 14,
+   "end": 14,
+   "sig": "PROJECT_ROOT = Path(__file__).resolve().parent.parent",
+   "doc": ""
+  },
+  {
+   "name": "DEMO_SOURCE",
+   "kind": "const",
+   "line": 21,
+   "end": 21,
+   "sig": "DEMO_SOURCE = PROJECT_ROOT / 'test_projects'",
+   "doc": ""
+  },
+  {
+   "name": "pg_params",
+   "kind": "function",
+   "line": 24,
+   "end": 30,
+   "sig": "def pg_params()",
+   "doc": ""
+  },
+  {
+   "name": "_pg_available",
+   "kind": "function",
+   "line": 33,
+   "end": 39,
+   "sig": "def _pg_available()",
+   "doc": ""
+  },
+  {
+   "name": "PG_AVAILABLE",
+   "kind": "const",
+   "line": 42,
+   "end": 42,
+   "sig": "PG_AVAILABLE = _pg_available()",
+   "doc": ""
+  },
+  {
+   "name": "requires_pg",
+   "kind": "const",
+   "line": 43,
+   "end": 43,
+   "sig": "requires_pg = pytest.mark.skipif(not PG_AVAILABLE, reason='нет доступа к P",
+   "doc": ""
+  },
+  {
+   "name": "sample_repo",
+   "kind": "function",
+   "line": 47,
+   "end": 53,
+   "sig": "def sample_repo(tmp_path)",
+   "doc": "Копия демо-репозиториев (Python-бэкенд + JS-фронтенд) во временной папке."
+  },
+  {
+   "name": "manager",
+   "kind": "function",
+   "line": 57,
+   "end": 74,
+   "sig": "def manager(monkeypatch)",
+   "doc": "ProjectManager на изолированной служебной базе PostgreSQL."
+  },
+  {
+   "name": "client",
+   "kind": "function",
+   "line": 78,
+   "end": 83,
+   "sig": "def client(manager)",
+   "doc": "TestClient FastAPI с тестовым хранилищем PostgreSQL."
+  },
+  {
+   "name": "FakeStorage",
+   "kind": "class",
+   "line": 86,
+   "end": 119,
+   "sig": "class FakeStorage",
+   "doc": "Журнал в памяти: применение и восстановление замен без PostgreSQL."
+  },
+  {
+   "name": "__init__",
+   "kind": "method",
+   "line": 89,
+   "end": 92,
+   "sig": "def __init__(self)",
+   "doc": ""
+  },
+  {
+   "name": "save_file_backup",
+   "kind": "method",
+   "line": 94,
+   "end": 95,
+   "sig": "def save_file_backup(self, path, content, session_id)",
+   "doc": ""
+  },
+  {
+   "name": "add_change",
+   "kind": "method",
+   "line": 97,
+   "end": 105,
+   "sig": "def add_change(self, session_id, scope, path, kind, original, replaced, line, occurrences)",
+   "doc": ""
+  },
+  {
+   "name": "list_changes",
+   "kind": "method",
+   "line": 107,
+   "end": 112,
+   "sig": "def list_changes(self, scope, status, limit, offset)",
+   "doc": ""
+  },
+  {
+   "name": "mark_changes_restored",
+   "kind": "method",
+   "line": 114,
+   "end": 119,
+   "sig": "def mark_changes_restored(self, change_ids)",
+   "doc": ""
+  },
+  {
+   "name": "fake_storage",
+   "kind": "function",
+   "line": 123,
+   "end": 124,
+   "sig": "def fake_storage()",
+   "doc": ""
+  },
+  {
+   "name": "KEYWORDS",
+   "kind": "const",
+   "line": 127,
+   "end": 127,
+   "sig": "KEYWORDS = 'reactor, personnel, dosimetry'",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "os",
+  "shutil",
+  "sys",
+  "uuid",
+  "pathlib",
+  "psycopg2",
+  "pytest",
+  "dotenv",
+  "app.api",
+  "app.storage",
+  "fastapi.testclient",
+  "app.main"
+ ],
+ "links": [],
+ "imports": [
+  "app/api/__init__.py",
+  "app/storage.py",
+  "app/main.py"
+ ]
+}

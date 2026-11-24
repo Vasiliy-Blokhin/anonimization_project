@@ -1,0 +1,144 @@
+{
+ "path": "app/engine/keywords.py",
+ "lang": "python",
+ "hash": "3e13653e07e5f4b2c566bf1cece92d7a48b474bc",
+ "size": 4801,
+ "tokens_est": 1201,
+ "symbols": [
+  {
+   "name": "_SPLIT_RE",
+   "kind": "const",
+   "line": 7,
+   "end": 7,
+   "sig": "_SPLIT_RE = re.compile('[,;\\\\n\\\\r\\\\t]+')",
+   "doc": ""
+  },
+  {
+   "name": "_INNER_SEP_RE",
+   "kind": "const",
+   "line": 9,
+   "end": 9,
+   "sig": "_INNER_SEP_RE = re.compile('[-.\\\\s]+')",
+   "doc": ""
+  },
+  {
+   "name": "_PHRASE_JOIN",
+   "kind": "const",
+   "line": 11,
+   "end": 11,
+   "sig": "_PHRASE_JOIN = '[\\\\s_\\\\-.]*'",
+   "doc": ""
+  },
+  {
+   "name": "_PHRASE_JOIN_SEP",
+   "kind": "const",
+   "line": 12,
+   "end": 12,
+   "sig": "_PHRASE_JOIN_SEP = '[\\\\s_\\\\-.]+'",
+   "doc": ""
+  },
+  {
+   "name": "_WHOLE",
+   "kind": "const",
+   "line": 14,
+   "end": 14,
+   "sig": "_WHOLE = ('(?<![^\\\\W_])', '(?![^\\\\W_])')",
+   "doc": ""
+  },
+  {
+   "name": "MIN_FRAGMENT",
+   "kind": "const",
+   "line": 16,
+   "end": 16,
+   "sig": "MIN_FRAGMENT = 3",
+   "doc": ""
+  },
+  {
+   "name": "KeywordSet",
+   "kind": "class",
+   "line": 20,
+   "end": 118,
+   "sig": "class KeywordSet",
+   "doc": "Набор ключевых слов и фраз для поиска."
+  },
+  {
+   "name": "__post_init__",
+   "kind": "method",
+   "line": 35,
+   "end": 56,
+   "sig": "def __post_init__(self)",
+   "doc": ""
+  },
+  {
+   "name": "parse",
+   "kind": "method",
+   "line": 59,
+   "end": 81,
+   "sig": "def parse(cls, text)",
+   "doc": ""
+  },
+  {
+   "name": "__bool__",
+   "kind": "method",
+   "line": 83,
+   "end": 84,
+   "sig": "def __bool__(self)",
+   "doc": ""
+  },
+  {
+   "name": "as_list",
+   "kind": "method",
+   "line": 86,
+   "end": 87,
+   "sig": "def as_list(self)",
+   "doc": ""
+  },
+  {
+   "name": "min_fragment",
+   "kind": "method",
+   "line": 90,
+   "end": 91,
+   "sig": "def min_fragment(self)",
+   "doc": ""
+  },
+  {
+   "name": "find_hits",
+   "kind": "method",
+   "line": 95,
+   "end": 101,
+   "sig": "def find_hits(self, text)",
+   "doc": "Вхождения терминов в тексте: [(начало, конец)] без пересечений."
+  },
+  {
+   "name": "substitute",
+   "kind": "method",
+   "line": 103,
+   "end": 105,
+   "sig": "def substitute(self, text, repl)",
+   "doc": "Заменить каждое найденное вхождение на результат repl(фрагмент)."
+  },
+  {
+   "name": "match_substring",
+   "kind": "method",
+   "line": 107,
+   "end": 110,
+   "sig": "def match_substring(self, value)",
+   "doc": "Вернуть первую совпавшую фразу/слово как подстроку value (lower)."
+  },
+  {
+   "name": "match_segment",
+   "kind": "method",
+   "line": 112,
+   "end": 118,
+   "sig": "def match_segment(self, segment)",
+   "doc": "Совпадение слова с одним сегментом идентификатора."
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "re",
+  "dataclasses"
+ ],
+ "links": [],
+ "imports": []
+}

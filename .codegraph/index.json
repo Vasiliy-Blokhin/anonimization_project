@@ -1,0 +1,473 @@
+{
+ "version": 1,
+ "built_at": "2026-11-24T05:50:32.596927+00:00",
+ "files": {
+  "README.md": {
+   "hash": "6fdb4239c8a0c502f46069046dabf4494c5f4310",
+   "lang": "md",
+   "size": 7747,
+   "tokens_est": 1937,
+   "n_symbols": 17,
+   "graph": "README.md.8ec9a00b.json"
+  },
+  "requirements.txt": {
+   "hash": "9555ba0b1a7a1aed35a6dec08ea238925cf16c75",
+   "lang": "md",
+   "size": 157,
+   "tokens_est": 40,
+   "n_symbols": 0,
+   "graph": "requirements.txt.19359a61.json"
+  },
+  "run.py": {
+   "hash": "918c242608e2582bf9b3633b04e0066261691a31",
+   "lang": "python",
+   "size": 744,
+   "tokens_est": 186,
+   "n_symbols": 1,
+   "graph": "run.py.806d6ceb.json"
+  },
+  "app/ai.py": {
+   "hash": "dc681ca9fa229629ff3878903186c907c6dc4cb0",
+   "lang": "python",
+   "size": 8499,
+   "tokens_est": 2125,
+   "n_symbols": 14,
+   "graph": "app_ai.py.fe5c227e.json"
+  },
+  "app/config.py": {
+   "hash": "f02fff57e378028596f80a866cb61d9646af4dd4",
+   "lang": "python",
+   "size": 980,
+   "tokens_est": 245,
+   "n_symbols": 8,
+   "graph": "app_config.py.e455b71c.json"
+  },
+  "app/main.py": {
+   "hash": "85846dc5d4c4942f150ae976e04fb3bbcabfeae0",
+   "lang": "python",
+   "size": 845,
+   "tokens_est": 212,
+   "n_symbols": 3,
+   "graph": "app_main.py.60a964ae.json"
+  },
+  "app/settings.py": {
+   "hash": "3b0c68864dcfb1fe1fd7558391f66da207976cc5",
+   "lang": "python",
+   "size": 2032,
+   "tokens_est": 508,
+   "n_symbols": 3,
+   "graph": "app_settings.py.b08759b2.json"
+  },
+  "app/storage.py": {
+   "hash": "3de3bfcf326ace0ab61caf0001fb5c122d9cf603",
+   "lang": "python",
+   "size": 19257,
+   "tokens_est": 4815,
+   "n_symbols": 41,
+   "graph": "app_storage.py.e8c1c373.json"
+  },
+  "app/__init__.py": {
+   "hash": "2b651361ac976acf2818be88164aa82bd584da0e",
+   "lang": "python",
+   "size": 332,
+   "tokens_est": 83,
+   "n_symbols": 1,
+   "graph": "app___init__.py.6b5a07a5.json"
+  },
+  "app/api/routes.py": {
+   "hash": "0eaf8d573951fb93984e6029107042a0d2d9896a",
+   "lang": "python",
+   "size": 26613,
+   "tokens_est": 6654,
+   "n_symbols": 48,
+   "graph": "app_api_routes.py.2f581a9a.json"
+  },
+  "app/api/__init__.py": {
+   "hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+   "lang": "python",
+   "size": 0,
+   "tokens_est": 1,
+   "n_symbols": 0,
+   "graph": "app_api___init__.py.407bde4b.json"
+  },
+  "app/engine/codebase.py": {
+   "hash": "ee8b6a9cb7ce23b5e078af47fb1167a5304d99ca",
+   "lang": "python",
+   "size": 25039,
+   "tokens_est": 6260,
+   "n_symbols": 37,
+   "graph": "app_engine_codebase.py.2b900b90.json"
+  },
+  "app/engine/identifiers.py": {
+   "hash": "f553a813b2ff527189d7c7fe4f1725683d55fbba",
+   "lang": "python",
+   "size": 8043,
+   "tokens_est": 2011,
+   "n_symbols": 10,
+   "graph": "app_engine_identifiers.py.edd4a63c.json"
+  },
+  "app/engine/keywords.py": {
+   "hash": "3e13653e07e5f4b2c566bf1cece92d7a48b474bc",
+   "lang": "python",
+   "size": 4801,
+   "tokens_est": 1201,
+   "n_symbols": 16,
+   "graph": "app_engine_keywords.py.8e01d5fe.json"
+  },
+  "app/engine/namer.py": {
+   "hash": "1f5ced58b50d9d5ffaee4f8b941859e6e788d6db",
+   "lang": "python",
+   "size": 9946,
+   "tokens_est": 2487,
+   "n_symbols": 12,
+   "graph": "app_engine_namer.py.2bd03728.json"
+  },
+  "app/engine/pgdb.py": {
+   "hash": "eaad5b49f7ee27c803ca85597f639acb2e9eb793",
+   "lang": "python",
+   "size": 50141,
+   "tokens_est": 12536,
+   "n_symbols": 38,
+   "graph": "app_engine_pgdb.py.a3df73fe.json"
+  },
+  "app/engine/textio.py": {
+   "hash": "450f7a5e5865d044cc52b655528af50d329edc8d",
+   "lang": "python",
+   "size": 2438,
+   "tokens_est": 610,
+   "n_symbols": 8,
+   "graph": "app_engine_textio.py.70fa2951.json"
+  },
+  "app/engine/__init__.py": {
+   "hash": "9f8e44273278fc6ce69d3b066f9395e6d96ffae2",
+   "lang": "python",
+   "size": 28,
+   "tokens_est": 7,
+   "n_symbols": 0,
+   "graph": "app_engine___init__.py.89a995ba.json"
+  },
+  "scripts/check_ai_live.py": {
+   "hash": "4ae25eb0a85bf4dec88a919d71882ef36c865253",
+   "lang": "python",
+   "size": 946,
+   "tokens_est": 237,
+   "n_symbols": 4,
+   "graph": "scripts_check_ai_live.py.d5a0a817.json"
+  },
+  "scripts/create_test_db.py": {
+   "hash": "d38a8ff7dba8763ebce95a26a7353d7d51570d79",
+   "lang": "python",
+   "size": 3346,
+   "tokens_est": 837,
+   "n_symbols": 4,
+   "graph": "scripts_create_test_db.py.d090ea32.json"
+  },
+  "scripts/e2e_check.py": {
+   "hash": "c25673efb059cc6c47a599fd5c4c7a2193f2a328",
+   "lang": "python",
+   "size": 6700,
+   "tokens_est": 1675,
+   "n_symbols": 9,
+   "graph": "scripts_e2e_check.py.459cc23e.json"
+  },
+  "scripts/make_instruction_shots.py": {
+   "hash": "7931cf4f201ef0e1d1113176c9083ec46fc87d07",
+   "lang": "python",
+   "size": 17621,
+   "tokens_est": 4406,
+   "n_symbols": 36,
+   "graph": "scripts_make_instruction_shots.py.94ddf396.json"
+  },
+  "scripts/make_test_repos.py": {
+   "hash": "618efac5be7bbe4e123d720a398a5bd47ee7fd7a",
+   "lang": "python",
+   "size": 1282,
+   "tokens_est": 321,
+   "n_symbols": 2,
+   "graph": "scripts_make_test_repos.py.4c43f4b0.json"
+  },
+  "scripts/probe_models.py": {
+   "hash": "8346ecdd866dea1acba6eef6bb6b6a02f6854ec3",
+   "lang": "python",
+   "size": 1541,
+   "tokens_est": 386,
+   "n_symbols": 2,
+   "graph": "scripts_probe_models.py.2fae9d5d.json"
+  },
+  "scripts/wait_and_expand.py": {
+   "hash": "b912dbc2d1717e06c8b69fee7c6328d890dd6636",
+   "lang": "python",
+   "size": 1470,
+   "tokens_est": 368,
+   "n_symbols": 7,
+   "graph": "scripts_wait_and_expand.py.272b9f9d.json"
+  },
+  "tests/conftest.py": {
+   "hash": "098298024b6316f42ff233c326c4033be70a8b20",
+   "lang": "python",
+   "size": 4030,
+   "tokens_est": 1008,
+   "n_symbols": 17,
+   "graph": "tests_conftest.py.626af34e.json"
+  },
+  "tests/test_ai.py": {
+   "hash": "daafad563bdd4958e51b108fb9d230343b453083",
+   "lang": "python",
+   "size": 3467,
+   "tokens_est": 867,
+   "n_symbols": 14,
+   "graph": "tests_test_ai.py.51ba90dc.json"
+  },
+  "tests/test_api.py": {
+   "hash": "454d769b304ef114912964153de92a4294507624",
+   "lang": "python",
+   "size": 7855,
+   "tokens_est": 1964,
+   "n_symbols": 18,
+   "graph": "tests_test_api.py.46ecef6a.json"
+  },
+  "tests/test_codebase.py": {
+   "hash": "d23c0cd5ffa5105b281f4c41895afb6c733cd62a",
+   "lang": "python",
+   "size": 12472,
+   "tokens_est": 3118,
+   "n_symbols": 18,
+   "graph": "tests_test_codebase.py.fe090996.json"
+  },
+  "tests/test_identifiers.py": {
+   "hash": "308c72293dcc3a9c801bed89caa01295aade2a6f",
+   "lang": "python",
+   "size": 2283,
+   "tokens_est": 571,
+   "n_symbols": 7,
+   "graph": "tests_test_identifiers.py.79cbad3f.json"
+  },
+  "tests/test_keywords.py": {
+   "hash": "7ec7937059a3bfa2ef8813ffd4861a7b710e6844",
+   "lang": "python",
+   "size": 2972,
+   "tokens_est": 743,
+   "n_symbols": 14,
+   "graph": "tests_test_keywords.py.d30a90d8.json"
+  },
+  "tests/test_namer.py": {
+   "hash": "f801babf2151908d87994e102a3baa24d31bc94e",
+   "lang": "python",
+   "size": 4369,
+   "tokens_est": 1093,
+   "n_symbols": 19,
+   "graph": "tests_test_namer.py.4b103111.json"
+  },
+  "tests/test_options_selective.py": {
+   "hash": "b1e1f8232e964fe0958fb9bb485f7f8d5c6cc3ce",
+   "lang": "python",
+   "size": 11224,
+   "tokens_est": 2806,
+   "n_symbols": 16,
+   "graph": "tests_test_options_selective.py.7d56f66a.json"
+  },
+  "tests/test_pgdb.py": {
+   "hash": "864d6738cad0d12538ed95e8b4967e85381146d4",
+   "lang": "python",
+   "size": 7047,
+   "tokens_est": 1762,
+   "n_symbols": 12,
+   "graph": "tests_test_pgdb.py.afe45b4e.json"
+  },
+  "tests/test_pgdb_unit.py": {
+   "hash": "4c199f9f7ea85b10264fa2c2197a1285df2c1c2e",
+   "lang": "python",
+   "size": 6134,
+   "tokens_est": 1534,
+   "n_symbols": 15,
+   "graph": "tests_test_pgdb_unit.py.19af0f1e.json"
+  },
+  "tests/test_storage.py": {
+   "hash": "642cf240b29216126d44c50b3424f1fd41b7976a",
+   "lang": "python",
+   "size": 3416,
+   "tokens_est": 854,
+   "n_symbols": 8,
+   "graph": "tests_test_storage.py.be96c4a0.json"
+  },
+  "test_projects/demo_backend/app/main.py": {
+   "hash": "cda538f26449e92857ac4bc2fe2d69aef4fe8017",
+   "lang": "python",
+   "size": 3216,
+   "tokens_est": 804,
+   "n_symbols": 8,
+   "graph": "test_projects_demo_backend_app_main.py.61d92254.json"
+  },
+  "test_projects/demo_backend/app/models.py": {
+   "hash": "dfff31c1237c69ebde136269d5cde0855941ba59",
+   "lang": "python",
+   "size": 803,
+   "tokens_est": 201,
+   "n_symbols": 9,
+   "graph": "test_projects_demo_backend_app_models.py.fcf70cbd.json"
+  },
+  "test_projects/demo_dcs/Program.cs": {
+   "hash": "4e2a127803ca6a405a5ccdfe20a3cd51335ecc23",
+   "lang": "cs",
+   "size": 1055,
+   "tokens_est": 264,
+   "n_symbols": 0,
+   "graph": "test_projects_demo_dcs_Program.cs.23b9466a.json"
+  },
+  "test_projects/demo_dcs/ReactorOpsService.cs": {
+   "hash": "5a76d79af3bdc49310d878daa31d5aa1a3284372",
+   "lang": "cs",
+   "size": 1903,
+   "tokens_est": 476,
+   "n_symbols": 0,
+   "graph": "test_projects_demo_dcs_ReactorOpsService.cs.b744ed25.json"
+  },
+  "test_projects/demo_frontend/src/api.js": {
+   "hash": "2427f4eb4ebb4d3d86169320c1332f9d658f04b2",
+   "lang": "js",
+   "size": 1099,
+   "tokens_est": 275,
+   "n_symbols": 5,
+   "graph": "test_projects_demo_frontend_src_api.js.8c3b505a.json"
+  },
+  "test_projects/demo_frontend/src/render.js": {
+   "hash": "f44cdd9aacb22892a8b83c8622edafacd312062c",
+   "lang": "js",
+   "size": 1538,
+   "tokens_est": 385,
+   "n_symbols": 2,
+   "graph": "test_projects_demo_frontend_src_render.js.86987aaf.json"
+  },
+  "test_projects/demo_safety/PersonnelAccessService.java": {
+   "hash": "4f4083624e2a329a51b7522622a48ff44913d4cc",
+   "lang": "java",
+   "size": 846,
+   "tokens_est": 212,
+   "n_symbols": 2,
+   "graph": "test_projects_demo_safety_PersonnelAccessService.java.2ba0f5a0.json"
+  },
+  "test_projects/demo_safety/RadiationMonitor.java": {
+   "hash": "425759650758c5bfab625e8c7f8397086fa0512e",
+   "lang": "java",
+   "size": 1983,
+   "tokens_est": 496,
+   "n_symbols": 5,
+   "graph": "test_projects_demo_safety_RadiationMonitor.java.4319d3fb.json"
+  },
+  "web/app.js": {
+   "hash": "d2f8870ea87976383cf93d03aa7c7d970e70bf71",
+   "lang": "js",
+   "size": 38258,
+   "tokens_est": 9565,
+   "n_symbols": 30,
+   "graph": "web_app.js.e1f8701a.json"
+  },
+  "app/engine/manual.py": {
+   "hash": "119377d75dc5fc6418e7e3adc1696237cbb6f719",
+   "lang": "python",
+   "size": 18698,
+   "tokens_est": 4675,
+   "n_symbols": 24,
+   "graph": "app_engine_manual.py.ccceec8e.json"
+  },
+  "tests/test_manual.py": {
+   "hash": "2083b598093010ca3ea7e31877a1cf5aad4e42b6",
+   "lang": "python",
+   "size": 13461,
+   "tokens_est": 3366,
+   "n_symbols": 22,
+   "graph": "tests_test_manual.py.18a51da2.json"
+  },
+  "tests/test_textio.py": {
+   "hash": "d1126dc387697489d3befd174a668c1c1e78a215",
+   "lang": "python",
+   "size": 1664,
+   "tokens_est": 416,
+   "n_symbols": 7,
+   "graph": "tests_test_textio.py.4c640dfd.json"
+  }
+ },
+ "dependents": {
+  "app/__init__.py": [
+   "app/main.py",
+   "tests/test_api.py"
+  ],
+  "app/ai.py": [
+   "app/api/routes.py",
+   "scripts/check_ai_live.py",
+   "scripts/wait_and_expand.py",
+   "tests/test_ai.py"
+  ],
+  "app/api/__init__.py": [
+   "tests/conftest.py",
+   "tests/test_options_selective.py"
+  ],
+  "app/config.py": [
+   "app/engine/codebase.py",
+   "app/engine/manual.py",
+   "app/main.py",
+   "app/settings.py"
+  ],
+  "app/engine/__init__.py": [
+   "app/engine/codebase.py"
+  ],
+  "app/engine/codebase.py": [
+   "app/engine/manual.py",
+   "tests/test_codebase.py",
+   "tests/test_manual.py",
+   "tests/test_options_selective.py"
+  ],
+  "app/engine/identifiers.py": [
+   "app/engine/codebase.py",
+   "tests/test_identifiers.py"
+  ],
+  "app/engine/keywords.py": [
+   "app/engine/codebase.py",
+   "app/engine/manual.py",
+   "app/engine/pgdb.py",
+   "tests/test_codebase.py",
+   "tests/test_keywords.py",
+   "tests/test_manual.py",
+   "tests/test_namer.py",
+   "tests/test_options_selective.py",
+   "tests/test_pgdb.py",
+   "tests/test_pgdb_unit.py"
+  ],
+  "app/engine/manual.py": [
+   "tests/test_manual.py"
+  ],
+  "app/engine/namer.py": [
+   "app/engine/codebase.py",
+   "app/engine/pgdb.py",
+   "tests/test_codebase.py",
+   "tests/test_namer.py",
+   "tests/test_options_selective.py",
+   "tests/test_pgdb.py",
+   "tests/test_pgdb_unit.py"
+  ],
+  "app/engine/pgdb.py": [
+   "tests/test_options_selective.py",
+   "tests/test_pgdb.py",
+   "tests/test_pgdb_unit.py"
+  ],
+  "app/engine/textio.py": [
+   "app/engine/codebase.py",
+   "app/engine/manual.py",
+   "tests/test_textio.py"
+  ],
+  "app/main.py": [
+   "tests/conftest.py"
+  ],
+  "app/settings.py": [
+   "app/api/routes.py"
+  ],
+  "app/storage.py": [
+   "app/api/routes.py",
+   "tests/conftest.py",
+   "tests/test_storage.py"
+  ],
+  "test_projects/demo_backend/app/models.py": [
+   "test_projects/demo_backend/app/main.py"
+  ]
+ }
+}

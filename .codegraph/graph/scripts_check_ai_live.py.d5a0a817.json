@@ -1,0 +1,51 @@
+{
+ "path": "scripts/check_ai_live.py",
+ "lang": "python",
+ "hash": "4ae25eb0a85bf4dec88a919d71882ef36c865253",
+ "size": 946,
+ "tokens_est": 237,
+ "symbols": [
+  {
+   "name": "s",
+   "kind": "const",
+   "line": 10,
+   "end": 10,
+   "sig": "s = json.loads(Path('storage/service_settings.json').read_text(e",
+   "doc": ""
+  },
+  {
+   "name": "ai",
+   "kind": "const",
+   "line": 11,
+   "end": 11,
+   "sig": "ai = s['ai']",
+   "doc": ""
+  },
+  {
+   "name": "client",
+   "kind": "const",
+   "line": 12,
+   "end": 12,
+   "sig": "client = AiManagerClient(ai['url'], ai['password'], ai.get('model') o",
+   "doc": ""
+  },
+  {
+   "name": "models",
+   "kind": "const",
+   "line": 15,
+   "end": 15,
+   "sig": "models = client.models_info()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "json",
+  "sys",
+  "pathlib",
+  "app.ai"
+ ],
+ "links": [],
+ "imports": [
+  "app/ai.py"
+ ]
+}

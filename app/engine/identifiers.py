@@ -56,9 +56,10 @@ SPECS: dict[str, LanguageSpec] = {
     "sqlx": LanguageSpec(line_comments=("--",), block_comments=(("/*", "*/"),), quotes=("'", '"')),
 }
 
-IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# буквы любого алфавита (латиница, кириллица, …), цифры и подчёркивание
+IDENT_RE = re.compile(r"[^\W\d]\w*")
 # пути эндпоинтов внутри строк: /api/v1/getCustomerInvoice?x=1
-ENDPOINT_RE = re.compile(r"/(?:[A-Za-z0-9_\-~.{}$]+/?)+")
+ENDPOINT_RE = re.compile(r"/(?:[\w\-~.{}$]+/?)+")
 
 
 def language_for(path: str) -> str:
@@ -70,6 +71,9 @@ def language_for(path: str) -> str:
 
 def _line_of(text: str, pos: int) -> int:
     return text.count("\n", 0, pos) + 1
+
+
+line_of = _line_of  # публичное имя для остальных модулей движка
 
 
 def _scan_string(code: str, start: int, quote: str) -> int:

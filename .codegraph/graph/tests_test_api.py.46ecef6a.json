@@ -1,0 +1,163 @@
+{
+ "path": "tests/test_api.py",
+ "lang": "python",
+ "hash": "454d769b304ef114912964153de92a4294507624",
+ "size": 7855,
+ "tokens_est": 1964,
+ "symbols": [
+  {
+   "name": "pytestmark",
+   "kind": "const",
+   "line": 8,
+   "end": 8,
+   "sig": "pytestmark = requires_pg",
+   "doc": ""
+  },
+  {
+   "name": "_AI_URL",
+   "kind": "const",
+   "line": 12,
+   "end": 12,
+   "sig": "_AI_URL = os.environ.get('AI_MANAGER_URL', 'http://ai:8443')",
+   "doc": ""
+  },
+  {
+   "name": "_AI_PASSWORD",
+   "kind": "const",
+   "line": 13,
+   "end": 13,
+   "sig": "_AI_PASSWORD = os.environ.get('AI_MANAGER_PASSWORD', 'secret')",
+   "doc": ""
+  },
+  {
+   "name": "_PG_HOST",
+   "kind": "const",
+   "line": 14,
+   "end": 14,
+   "sig": "_PG_HOST = os.environ.get('PGHOST', 'pg')",
+   "doc": ""
+  },
+  {
+   "name": "_PG_PORT",
+   "kind": "const",
+   "line": 15,
+   "end": 15,
+   "sig": "_PG_PORT = int(os.environ.get('PGPORT', '5444'))",
+   "doc": ""
+  },
+  {
+   "name": "_PG_USER",
+   "kind": "const",
+   "line": 16,
+   "end": 16,
+   "sig": "_PG_USER = os.environ.get('PGUSER', 'u')",
+   "doc": ""
+  },
+  {
+   "name": "_PG_PASSWORD",
+   "kind": "const",
+   "line": 17,
+   "end": 17,
+   "sig": "_PG_PASSWORD = os.environ.get('PGPASSWORD', 'pw')",
+   "doc": ""
+  },
+  {
+   "name": "_create_project",
+   "kind": "function",
+   "line": 20,
+   "end": 23,
+   "sig": "def _create_project(client, sample_repo, name)",
+   "doc": ""
+  },
+  {
+   "name": "test_projects_crud",
+   "kind": "function",
+   "line": 26,
+   "end": 32,
+   "sig": "def test_projects_crud(client, sample_repo)",
+   "doc": ""
+  },
+  {
+   "name": "test_code_flow",
+   "kind": "function",
+   "line": 35,
+   "end": 68,
+   "sig": "def test_code_flow(client, sample_repo)",
+   "doc": ""
+  },
+  {
+   "name": "test_scan_requires_keywords",
+   "kind": "function",
+   "line": 71,
+   "end": 74,
+   "sig": "def test_scan_requires_keywords(client, sample_repo)",
+   "doc": ""
+  },
+  {
+   "name": "test_apply_without_plan",
+   "kind": "function",
+   "line": 77,
+   "end": 80,
+   "sig": "def test_apply_without_plan(client, sample_repo)",
+   "doc": ""
+  },
+  {
+   "name": "test_manual_edits_flow",
+   "kind": "function",
+   "line": 83,
+   "end": 132,
+   "sig": "def test_manual_edits_flow(client, tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_code_flow_cyrillic",
+   "kind": "function",
+   "line": 135,
+   "end": 152,
+   "sig": "def test_code_flow_cyrillic(client, tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_unknown_project",
+   "kind": "function",
+   "line": 155,
+   "end": 157,
+   "sig": "def test_unknown_project(client)",
+   "doc": ""
+  },
+  {
+   "name": "test_instruction_endpoint",
+   "kind": "function",
+   "line": 160,
+   "end": 163,
+   "sig": "def test_instruction_endpoint(client)",
+   "doc": ""
+  },
+  {
+   "name": "test_index_served",
+   "kind": "function",
+   "line": 166,
+   "end": 169,
+   "sig": "def test_index_served(client)",
+   "doc": ""
+  },
+  {
+   "name": "test_settings_roundtrip",
+   "kind": "function",
+   "line": 172,
+   "end": 189,
+   "sig": "def test_settings_roundtrip(client, monkeypatch, tmp_path)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "os",
+  "conftest",
+  "app"
+ ],
+ "links": [],
+ "imports": [
+  "app/__init__.py"
+ ]
+}

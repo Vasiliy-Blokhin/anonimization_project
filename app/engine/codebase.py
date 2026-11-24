@@ -17,6 +17,12 @@
 порядком обхода (сортировка путей) и мемоизацией нейтральных имён:
 одинаковые исходные фрагменты получают одинаковые замены в Python, JS,
 SQL-строках и эндпоинтах.
+
+Текст обрабатывается в Unicode: буквы любого алфавита (латиница, кириллица)
+размечаются одинаково, ключевые слова находятся и вложенными фрагментами
+более длинных слов — в идентификаторах, строках и комментариях. Кодировка
+файла и переносы строк определяются при чтении и сохраняются при записи
+(см. ``textio``).
 """
 from __future__ import annotations
 
@@ -29,9 +35,11 @@ from pathlib import Path
 from typing import Any
 
 from ..config import MAX_FILE_SIZE_BYTES, SKIP_DIRS
+from . import textio
 from .identifiers import Occurrence, extract_occurrences, find_endpoints, language_for
 from .keywords import KeywordSet
 from .namer import NeutralNamer
+from .textio import TextDecodeError, TextSource
 
 TEXT_EXTENSIONS = {
     "py", "pyw", "pyi", "js", "jsx", "ts", "tsx", "mjs", "cjs", "vue",
@@ -42,7 +50,24 @@ TEXT_EXTENSIONS = {
     "gql", "proto", "lua", "r", "swift", "m", "mm", "scala", "pl", "pm",
 }
 
-IDENT_IN_STRING_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# идентификаторы внутри строк и комментариев — буквы любого алфавита
+IDENT_IN_STRING_RE = re.compile(r"[^\W\d]\w*")
+
+# виды записей журнала ручных правок (engine.manual)
+KIND_MANUAL = "manual"                # заменённая строка: было -> стало
+KIND_MANUAL_DELETE = "manual_delete"  # удалённая строка: было -> ""
+
+
+def _char_col(code: str, line_start: int, col: int) -> int:
+    """Колонка узла ast в индекс символа строки.
+
+    col_offset — офсет в байтах UTF-8 от начала строки; для кириллицы он
+    больше числа символов, и без пересчёта границы докстринга заходили бы
+    на следующий за ним код.
+    """
+    line_end = code.find("\n", line_start)
+    line = code[line_start:len(code) if line_end == -1 else line_end]
+    return len(line.encode("utf-8")[:col].decode("utf-8", errors="ignore"))
 
 
 @dataclass
@@ -155,12 +180,8 @@ class CodebaseEngine:
             tree = ast.parse(code)
         except (SyntaxError, ValueError):
             return []
-        lines = code.splitlines(keepends=True)
-        if not lines:
-            return []
-        starts = [0]
-        for ln in lines[:-1]:
-            starts.append(starts[-1] + len(ln))
+        # начала строк — только по «\n» (как при подсчёте номеров строк)
+        starts = [0] + [m.end() for m in re.finditer("\n", code)]
         spans: list[tuple[int, int]] = []
         for node in ast.walk(tree):
             body = getattr(node, "body", None)
@@ -177,8 +198,9 @@ class CodebaseEngine:
                 continue
             if first.lineno - 1 >= len(starts) or end_lineno - 1 >= len(starts):
                 continue
-            spans.append((starts[first.lineno - 1] + first.col_offset,
-                          starts[end_lineno - 1] + end_col))
+            line_start, end_line_start = starts[first.lineno - 1], starts[end_lineno - 1]
+            spans.append((line_start + _char_col(code, line_start, first.col_offset),
+                          end_line_start + _char_col(code, end_line_start, end_col)))
         return spans
 
     def _plan_prose(self, o: Occurrence, kind: str, out: list[Replacement]) -> None:
@@ -195,62 +217,54 @@ class CodebaseEngine:
             self._plan_string(o.text, o.start, o.line, out)
 
     def _plan_string(self, text: str, base: int, line: int, out: list[Replacement]) -> None:
-        """Замены внутри строкового литерала (в т.ч. SQL и эндпоинты)."""
+        """Замены внутри строкового литерала и комментария (SQL, эндпоинты, текст)."""
         spans: list[tuple[int, int, str, str]] = []  # s,e,old,new (офсеты в text)
         covered = [False] * len(text)
+
+        def take(start: int, end: int, old: str, new: str) -> None:
+            spans.append((start, end, old, new))
+            for k in range(start, end):
+                covered[k] = True
+
+        def mask_identifier(start: int, end: int) -> None:
+            """Идентификатор внутри строки маскируется как в коде (d1_name)."""
+            seg = text[start:end]
+            masked = self.namer.segment_mask(seg, self.keywords)
+            if masked and masked != seg:
+                take(start, end, seg, masked)
 
         # 1) эндпоинты: маскировка по сегментам пути
         for s, e, path in find_endpoints(text):
             for m in IDENT_IN_STRING_RE.finditer(path):
-                seg = m.group(0)
-                masked = self.namer.segment_mask(seg, self.keywords)
-                if masked and masked != seg:
-                    spans.append((s + m.start(), s + m.end(), seg, masked))
-                    for k in range(s + m.start(), s + m.end()):
-                        covered[k] = True
+                mask_identifier(s + m.start(), s + m.end())
 
         # 2) идентификаторы внутри строки (SQL: SELECT customer_name FROM ...)
         for m in IDENT_IN_STRING_RE.finditer(text):
-            if any(covered[m.start():m.end()]):
-                continue
-            seg = m.group(0)
-            masked = self.namer.segment_mask(seg, self.keywords)
-            if masked and masked != seg:
-                spans.append((m.start(), m.end(), seg, masked))
-                for k in range(m.start(), m.end()):
-                    covered[k] = True
+            if not any(covered[m.start():m.end()]):
+                mask_identifier(m.start(), m.end())
 
-        # 3) остаток — маскировка слов и фраз
-        for m in re.finditer(r"[A-Za-zА-Яа-яЁё]+", text):
-            if any(covered[m.start():m.end()]):
+        # 3) остаток — ключевые слова и фразы, в том числе вложенные в более
+        #    длинные слова («Заказчика» -> «[MASK_1]а»)
+        for s, e in self.keywords.find_hits(text):
+            if any(covered[s:e]):
                 continue
-            token = m.group(0)
-            hit = self.keywords.match_substring(token)
-            if hit:
-                masked = self.namer.mask_text(token, self.keywords)
-                if masked != token:
-                    spans.append((m.start(), m.end(), token, masked))
-
-        # 4) многословные фразы через пробелы
-        for ph in self.keywords.phrases:
-            rx = re.compile(re.escape(ph).replace(r"\ ", r"\s+"), re.IGNORECASE)
-            for m in rx.finditer(text):
-                if any(covered[m.start():m.end()]):
-                    continue
-                frag = m.group(0)
-                masked = self.namer.mask_text(frag, self.keywords)
-                if masked != frag:
-                    spans.append((m.start(), m.end(), frag, masked))
+            frag = text[s:e]
+            masked = self.namer.mask_text(frag, self.keywords)
+            if masked != frag:
+                take(s, e, frag, masked)
 
         for s, e, old, new in sorted(spans):
             out.append(Replacement("string", old, new, base + s, base + e, line))
 
+    def _read(self, rel: str) -> tuple[str, TextSource]:
+        """Текст файла (переводы строк → «\n») и его кодировка/переносы для записи."""
+        return textio.read(self.root / rel)
+
     def _plan_file(self, rel: Path) -> FilePlan:
         lang = language_for(rel.name)
-        abs_path = self.root / rel
         try:
-            code = abs_path.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
+            code, _ = self._read(rel.as_posix())
+        except (OSError, TextDecodeError):
             return FilePlan(rel.as_posix(), lang)
         occ = extract_occurrences(code, lang)
         plan = FilePlan(rel.as_posix(), lang)
@@ -323,10 +337,9 @@ class CodebaseEngine:
         applied_changes = 0
         errors: list[str] = []
         for plan in scan.plans:
-            abs_path = self.root / plan.path
             try:
-                original = abs_path.read_text(encoding="utf-8", errors="ignore")
-            except OSError as exc:
+                original, source = self._read(plan.path)
+            except (OSError, TextDecodeError) as exc:
                 errors.append(f"{plan.path}: чтение: {exc}")
                 continue
             storage.save_file_backup(plan.path, original, session_id)
@@ -334,8 +347,8 @@ class CodebaseEngine:
             if new_content == original:
                 continue
             try:
-                abs_path.write_text(new_content, encoding="utf-8", newline="")
-            except OSError as exc:
+                textio.write(self.root / plan.path, new_content, source)
+            except (OSError, UnicodeEncodeError) as exc:
                 errors.append(f"{plan.path}: запись: {exc}")
                 continue
             applied_files += 1
@@ -364,21 +377,23 @@ class CodebaseEngine:
 
     # ---------- восстановление ----------
 
-    _RUN_CHARS = frozenset(
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_")
+    @staticmethod
+    def _is_token_char(ch: str) -> bool:
+        """Символ лексического токена: буква любого алфавита, цифра или «_»."""
+        return ch.isalnum() or ch == "_"
 
     @classmethod
     def _is_run_fragment(cls, text: str) -> bool:
         """Фрагмент — цельный лексический токен (буквы/цифры/подчёркивание)."""
-        return bool(text) and all(ch in cls._RUN_CHARS for ch in text)
+        return bool(text) and all(cls._is_token_char(ch) for ch in text)
 
     @classmethod
     def _whole_run_at(cls, content: str, start: int, length: int) -> bool:
         """Границы фрагмента: не встроен в более длинный токен."""
         before = content[start - 1] if start > 0 else ""
         after = content[start + length] if start + length < len(content) else ""
-        return ((not before or before not in cls._RUN_CHARS)
-                and (not after or after not in cls._RUN_CHARS))
+        return ((not before or not cls._is_token_char(before))
+                and (not after or not cls._is_token_char(after)))
 
     @classmethod
     def _multi_swap(cls, content: str, pairs: list[tuple[str, str]]) -> tuple[str, int]:
@@ -436,6 +451,14 @@ class CodebaseEngine:
         return "\n".join(lines)
 
     @staticmethod
+    def _reinsert_line(content: str, text: str, line: int | None) -> str:
+        """Вернуть строку, удалённую ручной правкой: текст — как был (с отступом),
+        место — записанная позиция в файле после правки."""
+        lines = content.split("\n")
+        lines.insert(min(max((line or 1) - 1, 0), len(lines)), text)
+        return "\n".join(lines)
+
+    @staticmethod
     def _remove_fragment(content: str, text: str) -> tuple[str, int]:
         """Удалить все вхождения фрагмента; пустые строки — целиком."""
         removed = 0
@@ -461,6 +484,13 @@ class CodebaseEngine:
             old, new = change["replaced"], change["original"]
         else:                                  # повтор: original -> replaced
             old, new = change["original"], change["replaced"]
+        if change["kind"] == KIND_MANUAL_DELETE:
+            # строка, удалённая ручной правкой: отмена возвращает её точно
+            # (с отступом) на своё место, повтор убирает строку целиком
+            if change["status"] == "applied":
+                return self._reinsert_line(content, change["original"],
+                                           change.get("line")), 1
+            return self._remove_fragment(content, change["original"])
         if old:  # обычная замена — все связанные вхождения разом
             content, n, _ = self._multi_swap(content, [(old, new)])
             return content, n
@@ -488,8 +518,8 @@ class CodebaseEngine:
         for path, file_changes in by_path.items():
             target = self.root / path
             try:
-                content = target.read_text(encoding="utf-8", errors="ignore")
-            except OSError as exc:
+                content, source = self._read(path)
+            except (OSError, TextDecodeError) as exc:
                 errors.append(f"{path}: чтение: {exc}")
                 continue
             original_content = content
@@ -521,9 +551,9 @@ class CodebaseEngine:
                     missing.append(f"{path}: удалённый фрагмент не возвращён")
             if content != original_content:
                 try:
-                    target.write_text(content, encoding="utf-8", newline="")
+                    textio.write(target, content, source)
                     restored_files += 1
-                except OSError as exc:
+                except (OSError, UnicodeEncodeError) as exc:
                     errors.append(f"{path}: запись: {exc}")
                     continue
             restored_changes += len(done_ids)
@@ -542,11 +572,11 @@ class CodebaseEngine:
         (одинаковых) значений фрагмента в файле."""
         path = change["path"]
         target = self.root / path
-        content = target.read_text(encoding="utf-8", errors="ignore")
+        content, source = self._read(path)
         new_content, n = self._apply_fragment_change(content, change)
         if not n:
             raise ValueError(f"Фрагмент не найден в {path} "
                              "(файл изменён вне журнала)")
-        target.write_text(new_content, encoding="utf-8", newline="")
+        textio.write(target, new_content, source)
         new_status = "restored" if change["status"] == "applied" else "applied"
         return {"ok": True, "status": new_status, "affected": n}

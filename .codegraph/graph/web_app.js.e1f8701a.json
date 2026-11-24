@@ -1,0 +1,252 @@
+{
+ "path": "web/app.js",
+ "lang": "js",
+ "hash": "d2f8870ea87976383cf93d03aa7c7d970e70bf71",
+ "size": 38258,
+ "tokens_est": 9565,
+ "symbols": [
+  {
+   "name": "$",
+   "kind": "const",
+   "line": 19,
+   "end": 19,
+   "sig": "const $ = (id) => document.getElementById(id);",
+   "doc": "async function api(path, options = {}) {"
+  },
+  {
+   "name": "api",
+   "kind": "function",
+   "line": 21,
+   "end": 21,
+   "sig": "api(path, options = {})",
+   "doc": "const res = await fetch(path, {"
+  },
+  {
+   "name": "toast",
+   "kind": "function",
+   "line": 37,
+   "end": 37,
+   "sig": "toast(msg, isError = false)",
+   "doc": "const el = $(\"toast\");"
+  },
+  {
+   "name": "esc",
+   "kind": "function",
+   "line": 45,
+   "end": 45,
+   "sig": "esc(s)",
+   "doc": "return String(s).replace(/[&<>\"']/g, (c) => ({"
+  },
+  {
+   "name": "fmtDate",
+   "kind": "function",
+   "line": 51,
+   "end": 51,
+   "sig": "fmtDate(iso)",
+   "doc": "if (!iso) return \"\";"
+  },
+  {
+   "name": "loadProjects",
+   "kind": "function",
+   "line": 64,
+   "end": 64,
+   "sig": "loadProjects()",
+   "doc": "const data = await api(\"/api/projects\");"
+  },
+  {
+   "name": "renderProjectList",
+   "kind": "function",
+   "line": 85,
+   "end": 85,
+   "sig": "renderProjectList()",
+   "doc": "const box = $(\"projectList\");"
+  },
+  {
+   "name": "loadConfig",
+   "kind": "function",
+   "line": 124,
+   "end": 124,
+   "sig": "loadConfig()",
+   "doc": "if (!state.activeSlug) return;"
+  },
+  {
+   "name": "searchSettingsBody",
+   "kind": "function",
+   "line": 151,
+   "end": 151,
+   "sig": "searchSettingsBody()",
+   "doc": "const mode = document.querySelector('input[name=\"searchMode\"]:checked');"
+  },
+  {
+   "name": "refreshAvailability",
+   "kind": "function",
+   "line": 178,
+   "end": 178,
+   "sig": "refreshAvailability()",
+   "doc": "state.keywordsPresent = $(\"codeKeywords\").value.trim().length > 0;"
+  },
+  {
+   "name": "renderPlan",
+   "kind": "function",
+   "line": 278,
+   "end": 278,
+   "sig": "renderPlan(files)",
+   "doc": "const box = $(\"planList\");"
+  },
+  {
+   "name": "clip",
+   "kind": "function",
+   "line": 330,
+   "end": 330,
+   "sig": "clip(text, max)",
+   "doc": "text = String(text ?? \"\");"
+  },
+  {
+   "name": "plural",
+   "kind": "function",
+   "line": 336,
+   "end": 336,
+   "sig": "plural(n, forms)",
+   "doc": "const n10 = n % 10;"
+  },
+  {
+   "name": "manualRulesKey",
+   "kind": "function",
+   "line": 344,
+   "end": 344,
+   "sig": "manualRulesKey()",
+   "doc": "return \"manualRules:\" + (state.activeSlug || \"\");"
+  },
+  {
+   "name": "saveManualRules",
+   "kind": "function",
+   "line": 348,
+   "end": 348,
+   "sig": "saveManualRules()",
+   "doc": "localStorage.setItem(manualRulesKey(), JSON.stringify(state.manualRules));"
+  },
+  {
+   "name": "loadManualRules",
+   "kind": "function",
+   "line": 352,
+   "end": 352,
+   "sig": "loadManualRules()",
+   "doc": "try {"
+  },
+  {
+   "name": "renderManualRules",
+   "kind": "function",
+   "line": 366,
+   "end": 366,
+   "sig": "renderManualRules()",
+   "doc": "const box = $(\"manualRules\");"
+  },
+  {
+   "name": "manualBase",
+   "kind": "function",
+   "line": 389,
+   "end": 389,
+   "sig": "manualBase()",
+   "doc": "const target = $(\"manualTarget\").value.trim();"
+  },
+  {
+   "name": "invalidateManualPreview",
+   "kind": "function",
+   "line": 400,
+   "end": 400,
+   "sig": "invalidateManualPreview(message = \"Список правок изменился — нажмите «Проверить».\")",
+   "doc": "state.manualPreviewId = null;"
+  },
+  {
+   "name": "resetManualTab",
+   "kind": "function",
+   "line": 408,
+   "end": 408,
+   "sig": "resetManualTab()",
+   "doc": "loadManualRules();"
+  },
+  {
+   "name": "highlight",
+   "kind": "function",
+   "line": 462,
+   "end": 462,
+   "sig": "highlight(text, from, to)",
+   "doc": "text = String(text ?? \"\");"
+  },
+  {
+   "name": "renderManualPreview",
+   "kind": "function",
+   "line": 467,
+   "end": 467,
+   "sig": "renderManualPreview(res)",
+   "doc": "const parts = [];"
+  },
+  {
+   "name": "loadManualFiles",
+   "kind": "function",
+   "line": 539,
+   "end": 539,
+   "sig": "loadManualFiles()",
+   "doc": "if (!state.activeSlug) return;"
+  },
+  {
+   "name": "dbConnBody",
+   "kind": "function",
+   "line": 554,
+   "end": 554,
+   "sig": "dbConnBody()",
+   "doc": "return JSON.stringify({"
+  },
+  {
+   "name": "renderDbPlan",
+   "kind": "function",
+   "line": 606,
+   "end": 606,
+   "sig": "renderDbPlan(res)",
+   "doc": "const box = $(\"dbPlan\");"
+  },
+  {
+   "name": "loadJournal",
+   "kind": "function",
+   "line": 673,
+   "end": 673,
+   "sig": "loadJournal()",
+   "doc": "if (!state.activeSlug) return;"
+  },
+  {
+   "name": "loadInstruction",
+   "kind": "function",
+   "line": 816,
+   "end": 816,
+   "sig": "loadInstruction()",
+   "doc": "if (state.instructionLoaded) return;"
+  },
+  {
+   "name": "loadServiceSettings",
+   "kind": "function",
+   "line": 832,
+   "end": 832,
+   "sig": "loadServiceSettings()",
+   "doc": "try {"
+  },
+  {
+   "name": "mk",
+   "kind": "const",
+   "line": 919,
+   "end": 919,
+   "sig": "const mk = (text, d) => {",
+   "doc": "const b = document.createElement(\"button\");"
+  },
+  {
+   "name": "openHashTab",
+   "kind": "function",
+   "line": 949,
+   "end": 949,
+   "sig": "openHashTab()",
+   "doc": "const t = location.hash.replace(\"#\", \"\");"
+  }
+ ],
+ "imports_raw": [],
+ "links": [],
+ "imports": []
+}

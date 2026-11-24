@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from app.engine.codebase import CodebaseEngine
+from app.engine.codebase import CodebaseEngine, ScanOptions
 from app.engine.keywords import KeywordSet
 from app.engine.namer import NeutralNamer
 
@@ -179,3 +179,102 @@ def test_apply_idempotent_offsets(sample_repo):
     content = (sample_repo / plan.path).read_text(encoding="utf-8")
     out = CodebaseEngine.apply_plan_to_content(content, plan)
     assert len(out) != len(content)
+
+
+# ---------- вложенные фрагменты, кириллица, кодировки ----------
+
+CYR_SRC = (
+    '"""Модуль учёта реакторных блоков.\n\nДемонстрация: реакторные блоки.\n"""\n'
+    'реактор_блока = 1\n\n\n'
+    'class РеакторБлок:\n'
+    '    """Описание реакторного блока."""\n\n'
+    '    def получитьРеактор(self, реакторИд):\n'
+    '        query = "SELECT реактор_имя FROM реакторы WHERE реактор_ид = %s"\n'
+    '        # комментарий про реактор и Заказчика\n'
+    '        return query % реакторИд\n'
+)
+
+
+def _applied(root, scan, path):
+    """Текст файла после применения плана — офсеты плана построены по тексту с «\\n»."""
+    plan = next(p for p in scan.plans if p.path == path)
+    text = (root / path).read_text(encoding="utf-8")
+    return CodebaseEngine.apply_plan_to_content(text, plan), plan
+
+
+def test_nested_fragments_in_code_strings_comments(tmp_path):
+    (tmp_path / "a.py").write_text(
+        "customername = 'customers'\n"
+        "# список customers и getcustomerdata\n", encoding="utf-8")
+    scan = CodebaseEngine(tmp_path, KeywordSet.parse("customer"), NeutralNamer()).build_plan()
+    out, plan = _applied(tmp_path, scan, "a.py")
+    assert "customer" not in out.lower()
+    repl = {r.old: r.new for r in plan.replacements}
+    assert repl["customername"].endswith("name")       # заменён только вложенный фрагмент
+    assert repl["getcustomerdata"].startswith("get")
+    assert repl["customers"].endswith("s")
+    # одно слово в строке и в комментарии маскируется одинаково
+    assert out.count(repl["customers"]) == 2
+
+
+def test_phrase_masked_inside_comment(tmp_path):
+    (tmp_path / "a.py").write_text('x = 1  # см. customer invoice и acme-corp\n', encoding="utf-8")
+    scan = CodebaseEngine(tmp_path, KeywordSet.parse("customer invoice, acme-corp"),
+                          NeutralNamer()).build_plan()
+    out, _ = _applied(tmp_path, scan, "a.py")
+    assert "customer" not in out.lower() and "acme" not in out.lower()
+    assert out.count("[MASK_") == 2
+
+
+def test_cyrillic_code_strings_comments(tmp_path):
+    (tmp_path / "app.py").write_text(CYR_SRC, encoding="utf-8")
+    scan = CodebaseEngine(tmp_path, KeywordSet.parse("реактор, заказчик"), NeutralNamer()).build_plan()
+    out, plan = _applied(tmp_path, scan, "app.py")
+    repl = {r.old: r.new for r in plan.replacements}
+    assert "еактор" not in out.lower() and "аказчик" not in out.lower()
+    assert repl["реактор_блока"].endswith("_блока")
+    assert repl["РеакторБлок"].endswith("Блок")
+    assert repl["получитьРеактор"].startswith("получить")
+    assert repl["реакторы"].endswith("ы")              # вложенный фрагмент слова в SQL
+    assert repl["Заказчика"].endswith("а")
+
+
+def test_cyrillic_docstring_removed_exactly(tmp_path):
+    """col_offset в ast — байты UTF-8: с кириллицей границы докстринга должны
+    оставаться точными, иначе «удаление докстрингов» захватывает следующий код."""
+    (tmp_path / "app.py").write_text(
+        "def f():\n"
+        '    """' + "оченьдлинноеслово" * 8 + ' секрет"""\n'
+        '    x = "секрет после докстринга"\n'
+        "    return x\n", encoding="utf-8")
+    engine = CodebaseEngine(tmp_path, KeywordSet.parse("секрет"), NeutralNamer(),
+                            ScanOptions(remove_docstrings=True))
+    scan = engine.build_plan()
+    out, plan = _applied(tmp_path, scan, "app.py")
+    assert [r.kind for r in plan.replacements] == ["docstring_remove", "string"]
+    assert "оченьдлинноеслово" not in out
+    # строка с тем же ключевым словом — обычная строка, а не «докстринг»
+    assert '"d1 после докстринга"' in out and "return x" in out
+
+
+def test_apply_keeps_encoding_and_line_endings(tmp_path, fake_storage):
+    cp1251 = '// Реакторный блок\r\nvar реактор_блок = "Реактор";\r\n'.encode("cp1251")
+    utf16 = "CREATE TABLE реакторные_блоки (имя text);\r\n".encode("utf-16")
+    (tmp_path / "win.cs").write_bytes(cp1251)
+    (tmp_path / "u16.sql").write_bytes(utf16)
+    engine = CodebaseEngine(tmp_path, KeywordSet.parse("реактор"), NeutralNamer())
+    scan = engine.build_plan()
+    assert scan.total_replacements == 4
+    assert not engine.apply(scan, fake_storage, 1)["errors"]
+
+    data = (tmp_path / "win.cs").read_bytes()
+    assert b"\r\n" in data and "еактор" not in data.decode("cp1251")
+    data = (tmp_path / "u16.sql").read_bytes()
+    assert data.startswith(b"\xff\xfe") and "еактор" not in data.decode("utf-16")
+
+    # правка в открытом контуре сохраняется, восстановление возвращает исходные байты
+    with open(tmp_path / "win.cs", "ab") as fh:
+        fh.write("// добавлено\r\n".encode("cp1251"))
+    assert not engine.restore_all(fake_storage)["errors"]
+    assert (tmp_path / "win.cs").read_bytes() == cp1251 + "// добавлено\r\n".encode("cp1251")
+    assert (tmp_path / "u16.sql").read_bytes() == utf16

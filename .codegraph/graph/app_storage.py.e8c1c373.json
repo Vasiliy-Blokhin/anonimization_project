@@ -1,0 +1,351 @@
+{
+ "path": "app/storage.py",
+ "lang": "python",
+ "hash": "3de3bfcf326ace0ab61caf0001fb5c122d9cf603",
+ "size": 19257,
+ "tokens_est": 4815,
+ "symbols": [
+  {
+   "name": "SERVICE_DB",
+   "kind": "const",
+   "line": 24,
+   "end": 24,
+   "sig": "SERVICE_DB = 'anonimization_service'",
+   "doc": ""
+  },
+  {
+   "name": "DB_PREFIX",
+   "kind": "const",
+   "line": 25,
+   "end": 25,
+   "sig": "DB_PREFIX = 'anon_'",
+   "doc": ""
+  },
+  {
+   "name": "SCHEMA",
+   "kind": "const",
+   "line": 27,
+   "end": 27,
+   "sig": "SCHEMA = \"\\nCREATE TABLE IF NOT EXISTS meta (\\n    key TEXT PRIMARY K",
+   "doc": ""
+  },
+  {
+   "name": "utcnow",
+   "kind": "function",
+   "line": 77,
+   "end": 78,
+   "sig": "def utcnow()",
+   "doc": ""
+  },
+  {
+   "name": "StorageError",
+   "kind": "class",
+   "line": 81,
+   "end": 82,
+   "sig": "class StorageError(Exception)",
+   "doc": ""
+  },
+  {
+   "name": "_db_ident",
+   "kind": "function",
+   "line": 85,
+   "end": 86,
+   "sig": "def _db_ident(name)",
+   "doc": ""
+  },
+  {
+   "name": "ProjectStorage",
+   "kind": "class",
+   "line": 89,
+   "end": 324,
+   "sig": "class ProjectStorage",
+   "doc": "Журнал одного проекта — отдельная база PostgreSQL."
+  },
+  {
+   "name": "__init__",
+   "kind": "method",
+   "line": 92,
+   "end": 115,
+   "sig": "def __init__(self, params, dbname)",
+   "doc": ""
+  },
+  {
+   "name": "close",
+   "kind": "method",
+   "line": 117,
+   "end": 119,
+   "sig": "def close(self)",
+   "doc": ""
+  },
+  {
+   "name": "_dicts",
+   "kind": "method",
+   "line": 121,
+   "end": 122,
+   "sig": "def _dicts(self, cur)",
+   "doc": ""
+  },
+  {
+   "name": "set_meta",
+   "kind": "method",
+   "line": 126,
+   "end": 130,
+   "sig": "def set_meta(self, key, value)",
+   "doc": ""
+  },
+  {
+   "name": "get_meta",
+   "kind": "method",
+   "line": 132,
+   "end": 136,
+   "sig": "def get_meta(self, key, default)",
+   "doc": ""
+  },
+  {
+   "name": "create_session",
+   "kind": "method",
+   "line": 140,
+   "end": 146,
+   "sig": "def create_session(self, scope, mode, label)",
+   "doc": ""
+  },
+  {
+   "name": "finish_session",
+   "kind": "method",
+   "line": 148,
+   "end": 152,
+   "sig": "def finish_session(self, session_id, status, stats)",
+   "doc": ""
+  },
+  {
+   "name": "list_sessions",
+   "kind": "method",
+   "line": 154,
+   "end": 163,
+   "sig": "def list_sessions(self, limit)",
+   "doc": ""
+  },
+  {
+   "name": "delete_session",
+   "kind": "method",
+   "line": 165,
+   "end": 181,
+   "sig": "def delete_session(self, session_id)",
+   "doc": "Удалить итерацию вместе с её записями журнала и бэкапами."
+  },
+  {
+   "name": "add_change",
+   "kind": "method",
+   "line": 185,
+   "end": 195,
+   "sig": "def add_change(self, session_id, scope, path, kind, original, replaced, line, occurrences)",
+   "doc": ""
+  },
+  {
+   "name": "list_changes",
+   "kind": "method",
+   "line": 197,
+   "end": 215,
+   "sig": "def list_changes(self, scope, status, limit, offset)",
+   "doc": ""
+  },
+  {
+   "name": "count_changes",
+   "kind": "method",
+   "line": 217,
+   "end": 230,
+   "sig": "def count_changes(self, scope, status)",
+   "doc": ""
+  },
+  {
+   "name": "mark_scope_restored",
+   "kind": "method",
+   "line": 232,
+   "end": 241,
+   "sig": "def mark_scope_restored(self, scope, session_id)",
+   "doc": ""
+  },
+  {
+   "name": "get_change",
+   "kind": "method",
+   "line": 243,
+   "end": 248,
+   "sig": "def get_change(self, change_id)",
+   "doc": ""
+  },
+  {
+   "name": "set_change_status",
+   "kind": "method",
+   "line": 250,
+   "end": 255,
+   "sig": "def set_change_status(self, change_id, status)",
+   "doc": "Выборочно пометить запись применённой/восстановленной."
+  },
+  {
+   "name": "set_fragment_status",
+   "kind": "method",
+   "line": 257,
+   "end": 271,
+   "sig": "def set_fragment_status(self, scope, path, original, replaced, status)",
+   "doc": "Пометить все связанные записи одного фрагмента файла."
+  },
+  {
+   "name": "mark_changes_restored",
+   "kind": "method",
+   "line": 273,
+   "end": 282,
+   "sig": "def mark_changes_restored(self, change_ids)",
+   "doc": "Массово перевести записи в статус «восстановлено»."
+  },
+  {
+   "name": "save_file_backup",
+   "kind": "method",
+   "line": 286,
+   "end": 291,
+   "sig": "def save_file_backup(self, path, content, session_id)",
+   "doc": ""
+  },
+  {
+   "name": "list_file_backups",
+   "kind": "method",
+   "line": 293,
+   "end": 302,
+   "sig": "def list_file_backups(self, session_id)",
+   "doc": ""
+  },
+  {
+   "name": "save_pg_object_backup",
+   "kind": "method",
+   "line": 304,
+   "end": 312,
+   "sig": "def save_pg_object_backup(self, session_id, obj_type, schema_name, name, definition)",
+   "doc": ""
+  },
+  {
+   "name": "list_pg_object_backups",
+   "kind": "method",
+   "line": 314,
+   "end": 324,
+   "sig": "def list_pg_object_backups(self, session_id)",
+   "doc": ""
+  },
+  {
+   "name": "_slugify",
+   "kind": "function",
+   "line": 332,
+   "end": 334,
+   "sig": "def _slugify(name)",
+   "doc": ""
+  },
+  {
+   "name": "db_name_for",
+   "kind": "function",
+   "line": 337,
+   "end": 340,
+   "sig": "def db_name_for(slug, prefix)",
+   "doc": "Имя базы проекта: только ASCII, нижний регистр, с префиксом."
+  },
+  {
+   "name": "ProjectManager",
+   "kind": "class",
+   "line": 343,
+   "end": 477,
+   "sig": "class ProjectManager",
+   "doc": "Реестр проектов и фабрика хранилищ (всё в PostgreSQL)."
+  },
+  {
+   "name": "__init__",
+   "kind": "method",
+   "line": 346,
+   "end": 350,
+   "sig": "def __init__(self, params, service_db, db_prefix)",
+   "doc": ""
+  },
+  {
+   "name": "_connect",
+   "kind": "method",
+   "line": 352,
+   "end": 360,
+   "sig": "def _connect(self, dbname)",
+   "doc": ""
+  },
+  {
+   "name": "check_connection",
+   "kind": "method",
+   "line": 362,
+   "end": 372,
+   "sig": "def check_connection(self)",
+   "doc": ""
+  },
+  {
+   "name": "_ensure_service_db",
+   "kind": "method",
+   "line": 374,
+   "end": 389,
+   "sig": "def _ensure_service_db(self)",
+   "doc": ""
+  },
+  {
+   "name": "list_projects",
+   "kind": "method",
+   "line": 391,
+   "end": 399,
+   "sig": "def list_projects(self)",
+   "doc": ""
+  },
+  {
+   "name": "get_project",
+   "kind": "method",
+   "line": 401,
+   "end": 405,
+   "sig": "def get_project(self, slug)",
+   "doc": ""
+  },
+  {
+   "name": "create_project",
+   "kind": "method",
+   "line": 407,
+   "end": 448,
+   "sig": "def create_project(self, name, root_dir)",
+   "doc": ""
+  },
+  {
+   "name": "delete_project",
+   "kind": "method",
+   "line": 450,
+   "end": 467,
+   "sig": "def delete_project(self, slug)",
+   "doc": ""
+  },
+  {
+   "name": "dbname_for",
+   "kind": "method",
+   "line": 469,
+   "end": 471,
+   "sig": "def dbname_for(self, slug)",
+   "doc": ""
+  },
+  {
+   "name": "storage_for",
+   "kind": "method",
+   "line": 473,
+   "end": 477,
+   "sig": "def storage_for(self, slug)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "json",
+  "re",
+  "threading",
+  "uuid",
+  "datetime",
+  "pathlib",
+  "typing",
+  "psycopg2",
+  "psycopg2.extras"
+ ],
+ "links": [],
+ "imports": []
+}

@@ -1,0 +1,112 @@
+{
+ "path": "app/engine/namer.py",
+ "lang": "python",
+ "hash": "1f5ced58b50d9d5ffaee4f8b941859e6e788d6db",
+ "size": 9946,
+ "tokens_est": 2487,
+ "symbols": [
+  {
+   "name": "CTX_PREFIX",
+   "kind": "const",
+   "line": 23,
+   "end": 23,
+   "sig": "CTX_PREFIX = {'schema': 'sch', 'table': 'tbl', 'view': 'vw', 'column': 'f",
+   "doc": ""
+  },
+  {
+   "name": "_split_camel",
+   "kind": "function",
+   "line": 52,
+   "end": 68,
+   "sig": "def _split_camel(word, base)",
+   "doc": "camelCase / PascalCase / ACRONYMWord: части слова с офсетами."
+  },
+  {
+   "name": "split_segments",
+   "kind": "function",
+   "line": 71,
+   "end": 88,
+   "sig": "def split_segments(ident)",
+   "doc": "Разбить идентификатор на сегменты с офсетами."
+  },
+  {
+   "name": "_neutral_token",
+   "kind": "function",
+   "line": 91,
+   "end": 97,
+   "sig": "def _neutral_token(n, sample)",
+   "doc": "Нейтральный токен с сохранением регистрового паттерна образца."
+  },
+  {
+   "name": "_mask_runs",
+   "kind": "function",
+   "line": 100,
+   "end": 131,
+   "sig": "def _mask_runs(ident, keywords)",
+   "doc": "Что в идентификаторе заменяется нейтральными токенами: [(начало, конец)]."
+  },
+  {
+   "name": "NeutralNamer",
+   "kind": "class",
+   "line": 134,
+   "end": 248,
+   "sig": "class NeutralNamer",
+   "doc": "Детерминированный генератор нейтральных имён (на проект)."
+  },
+  {
+   "name": "__init__",
+   "kind": "method",
+   "line": 137,
+   "end": 145,
+   "sig": "def __init__(self)",
+   "doc": ""
+  },
+  {
+   "name": "segment_mask",
+   "kind": "method",
+   "line": 149,
+   "end": 183,
+   "sig": "def segment_mask(self, ident, keywords)",
+   "doc": "Заменить ключевые фрагменты идентификатора на нейтральные."
+  },
+  {
+   "name": "_next_full",
+   "kind": "method",
+   "line": 187,
+   "end": 199,
+   "sig": "def _next_full(self, ctx, suffix)",
+   "doc": ""
+  },
+  {
+   "name": "full_name",
+   "kind": "method",
+   "line": 201,
+   "end": 215,
+   "sig": "def full_name(self, original, ctx)",
+   "doc": "Нейтральное имя объекта БД целиком (мемо на original.lower()+ctx)."
+  },
+  {
+   "name": "mask_text",
+   "kind": "method",
+   "line": 219,
+   "end": 235,
+   "sig": "def mask_text(self, text, keywords)",
+   "doc": "Заменить вхождения ключевых слов/фраз в произвольный текст."
+  },
+  {
+   "name": "_mask_token",
+   "kind": "method",
+   "line": 237,
+   "end": 248,
+   "sig": "def _mask_token(self, sample)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "re",
+  "threading"
+ ],
+ "links": [],
+ "imports": []
+}

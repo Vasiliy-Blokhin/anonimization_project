@@ -1,0 +1,87 @@
+{
+ "path": "test_projects/demo_backend/app/models.py",
+ "lang": "python",
+ "hash": "dfff31c1237c69ebde136269d5cde0855941ba59",
+ "size": 803,
+ "tokens_est": 201,
+ "symbols": [
+  {
+   "name": "D1UnitModel",
+   "kind": "class",
+   "line": 5,
+   "end": 14,
+   "sig": "class D1UnitModel(BaseModel)",
+   "doc": "Модель реакторного блока с параметрами мощности."
+  },
+  {
+   "name": "Config",
+   "kind": "class",
+   "line": 13,
+   "end": 14,
+   "sig": "class Config",
+   "doc": ""
+  },
+  {
+   "name": "orm_mode",
+   "kind": "const",
+   "line": 14,
+   "end": 14,
+   "sig": "orm_mode = True",
+   "doc": ""
+  },
+  {
+   "name": "PersonnelModel",
+   "kind": "class",
+   "line": 17,
+   "end": 26,
+   "sig": "class PersonnelModel(BaseModel)",
+   "doc": "Модель персонала АЭС: ФИО, должность, подразделение."
+  },
+  {
+   "name": "Config",
+   "kind": "class",
+   "line": 25,
+   "end": 26,
+   "sig": "class Config",
+   "doc": ""
+  },
+  {
+   "name": "orm_mode",
+   "kind": "const",
+   "line": 26,
+   "end": 26,
+   "sig": "orm_mode = True",
+   "doc": ""
+  },
+  {
+   "name": "DosimetryRecordModel",
+   "kind": "class",
+   "line": 29,
+   "end": 38,
+   "sig": "class DosimetryRecordModel(BaseModel)",
+   "doc": "Дозиметрическая запись персонала (мЗв) в точке контроля."
+  },
+  {
+   "name": "Config",
+   "kind": "class",
+   "line": 37,
+   "end": 38,
+   "sig": "class Config",
+   "doc": ""
+  },
+  {
+   "name": "orm_mode",
+   "kind": "const",
+   "line": 38,
+   "end": 38,
+   "sig": "orm_mode = True",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "pydantic",
+  "datetime"
+ ],
+ "links": [],
+ "imports": []
+}

@@ -1,0 +1,330 @@
+{
+ "path": "app/engine/codebase.py",
+ "lang": "python",
+ "hash": "ee8b6a9cb7ce23b5e078af47fb1167a5304d99ca",
+ "size": 25039,
+ "tokens_est": 6260,
+ "symbols": [
+  {
+   "name": "TEXT_EXTENSIONS",
+   "kind": "const",
+   "line": 44,
+   "end": 44,
+   "sig": "TEXT_EXTENSIONS = {'py', 'pyw', 'pyi', 'js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs',",
+   "doc": ""
+  },
+  {
+   "name": "IDENT_IN_STRING_RE",
+   "kind": "const",
+   "line": 54,
+   "end": 54,
+   "sig": "IDENT_IN_STRING_RE = re.compile('[^\\\\W\\\\d]\\\\w*')",
+   "doc": ""
+  },
+  {
+   "name": "KIND_MANUAL",
+   "kind": "const",
+   "line": 57,
+   "end": 57,
+   "sig": "KIND_MANUAL = 'manual'",
+   "doc": ""
+  },
+  {
+   "name": "KIND_MANUAL_DELETE",
+   "kind": "const",
+   "line": 58,
+   "end": 58,
+   "sig": "KIND_MANUAL_DELETE = 'manual_delete'",
+   "doc": ""
+  },
+  {
+   "name": "_char_col",
+   "kind": "function",
+   "line": 61,
+   "end": 70,
+   "sig": "def _char_col(code, line_start, col)",
+   "doc": "Колонка узла ast в индекс символа строки."
+  },
+  {
+   "name": "ScanOptions",
+   "kind": "class",
+   "line": 74,
+   "end": 79,
+   "sig": "class ScanOptions",
+   "doc": "Опции сканирования: учёт и удаление комментариев/докстрингов."
+  },
+  {
+   "name": "Replacement",
+   "kind": "class",
+   "line": 83,
+   "end": 89,
+   "sig": "class Replacement",
+   "doc": ""
+  },
+  {
+   "name": "FilePlan",
+   "kind": "class",
+   "line": 93,
+   "end": 100,
+   "sig": "class FilePlan",
+   "doc": ""
+  },
+  {
+   "name": "changed",
+   "kind": "method",
+   "line": 99,
+   "end": 100,
+   "sig": "def changed(self)",
+   "doc": ""
+  },
+  {
+   "name": "ScanResult",
+   "kind": "class",
+   "line": 104,
+   "end": 112,
+   "sig": "class ScanResult",
+   "doc": ""
+  },
+  {
+   "name": "total_replacements",
+   "kind": "method",
+   "line": 111,
+   "end": 112,
+   "sig": "def total_replacements(self)",
+   "doc": ""
+  },
+  {
+   "name": "CodebaseEngine",
+   "kind": "class",
+   "line": 115,
+   "end": 582,
+   "sig": "class CodebaseEngine",
+   "doc": ""
+  },
+  {
+   "name": "__init__",
+   "kind": "method",
+   "line": 116,
+   "end": 123,
+   "sig": "def __init__(self, root, keywords, namer, options)",
+   "doc": ""
+  },
+  {
+   "name": "_read_gitignore",
+   "kind": "method",
+   "line": 127,
+   "end": 138,
+   "sig": "def _read_gitignore(self)",
+   "doc": ""
+  },
+  {
+   "name": "_is_ignored",
+   "kind": "method",
+   "line": 140,
+   "end": 149,
+   "sig": "def _is_ignored(self, rel)",
+   "doc": ""
+  },
+  {
+   "name": "iter_files",
+   "kind": "method",
+   "line": 151,
+   "end": 172,
+   "sig": "def iter_files(self)",
+   "doc": ""
+  },
+  {
+   "name": "_py_docstring_spans",
+   "kind": "method",
+   "line": 177,
+   "end": 204,
+   "sig": "def _py_docstring_spans(code)",
+   "doc": "Абсолютные офсеты строковых литералов-докстрингов Python (ast)."
+  },
+  {
+   "name": "_plan_prose",
+   "kind": "method",
+   "line": 206,
+   "end": 217,
+   "sig": "def _plan_prose(self, o, kind, out)",
+   "doc": "Замены в комментарии/докстринге: либо удаление целиком, либо"
+  },
+  {
+   "name": "_plan_string",
+   "kind": "method",
+   "line": 219,
+   "end": 257,
+   "sig": "def _plan_string(self, text, base, line, out)",
+   "doc": "Замены внутри строкового литерала и комментария (SQL, эндпоинты, текст)."
+  },
+  {
+   "name": "take",
+   "kind": "method",
+   "line": 224,
+   "end": 227,
+   "sig": "def take(start, end, old, new)",
+   "doc": ""
+  },
+  {
+   "name": "mask_identifier",
+   "kind": "method",
+   "line": 229,
+   "end": 234,
+   "sig": "def mask_identifier(start, end)",
+   "doc": "Идентификатор внутри строки маскируется как в коде (d1_name)."
+  },
+  {
+   "name": "_read",
+   "kind": "method",
+   "line": 259,
+   "end": 261,
+   "sig": "def _read(self, rel)",
+   "doc": "Текст файла (переводы строк → «"
+  },
+  {
+   "name": "_plan_file",
+   "kind": "method",
+   "line": 263,
+   "end": 308,
+   "sig": "def _plan_file(self, rel)",
+   "doc": ""
+  },
+  {
+   "name": "in_doc_spans",
+   "kind": "method",
+   "line": 277,
+   "end": 278,
+   "sig": "def in_doc_spans(start, end)",
+   "doc": ""
+  },
+  {
+   "name": "build_plan",
+   "kind": "method",
+   "line": 310,
+   "end": 318,
+   "sig": "def build_plan(self)",
+   "doc": ""
+  },
+  {
+   "name": "apply_plan_to_content",
+   "kind": "method",
+   "line": 323,
+   "end": 329,
+   "sig": "def apply_plan_to_content(code, plan)",
+   "doc": ""
+  },
+  {
+   "name": "apply",
+   "kind": "method",
+   "line": 331,
+   "end": 376,
+   "sig": "def apply(self, scan, storage, session_id)",
+   "doc": "Применить план: файлы переписываются полностью, а в журнал"
+  },
+  {
+   "name": "_is_token_char",
+   "kind": "method",
+   "line": 381,
+   "end": 383,
+   "sig": "def _is_token_char(ch)",
+   "doc": "Символ лексического токена: буква любого алфавита, цифра или «_»."
+  },
+  {
+   "name": "_is_run_fragment",
+   "kind": "method",
+   "line": 386,
+   "end": 388,
+   "sig": "def _is_run_fragment(cls, text)",
+   "doc": "Фрагмент — цельный лексический токен (буквы/цифры/подчёркивание)."
+  },
+  {
+   "name": "_whole_run_at",
+   "kind": "method",
+   "line": 391,
+   "end": 396,
+   "sig": "def _whole_run_at(cls, content, start, length)",
+   "doc": "Границы фрагмента: не встроен в более длинный токен."
+  },
+  {
+   "name": "_multi_swap",
+   "kind": "method",
+   "line": 399,
+   "end": 437,
+   "sig": "def _multi_swap(cls, content, pairs)",
+   "doc": "Однопроходная замена всех вхождений всех пар (old -> new)."
+  },
+  {
+   "name": "_reinsert_removed",
+   "kind": "method",
+   "line": 440,
+   "end": 451,
+   "sig": "def _reinsert_removed(content, text, line)",
+   "doc": "Вернуть удалённый фрагмент (комментарий/докстринг): вставка"
+  },
+  {
+   "name": "_reinsert_line",
+   "kind": "method",
+   "line": 454,
+   "end": 459,
+   "sig": "def _reinsert_line(content, text, line)",
+   "doc": "Вернуть строку, удалённую ручной правкой: текст — как был (с отступом),"
+  },
+  {
+   "name": "_remove_fragment",
+   "kind": "method",
+   "line": 462,
+   "end": 479,
+   "sig": "def _remove_fragment(content, text)",
+   "doc": "Удалить все вхождения фрагмента; пустые строки — целиком."
+  },
+  {
+   "name": "_apply_fragment_change",
+   "kind": "method",
+   "line": 481,
+   "end": 500,
+   "sig": "def _apply_fragment_change(self, content, change)",
+   "doc": "Один шаг фрагментарного восстановления/повтора по записи журнала."
+  },
+  {
+   "name": "restore_all",
+   "kind": "method",
+   "line": 502,
+   "end": 566,
+   "sig": "def restore_all(self, storage, session_id)",
+   "doc": "Полное фрагментарное восстановление: не перезапись из бэкапов,"
+  },
+  {
+   "name": "restore_change",
+   "kind": "method",
+   "line": 568,
+   "end": 582,
+   "sig": "def restore_change(self, change)",
+   "doc": "Отменить применённую замену (вернуть original) или повторить"
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "ast",
+  "fnmatch",
+  "os",
+  "re",
+  "dataclasses",
+  "pathlib",
+  "typing",
+  "..config",
+  ".",
+  ".identifiers",
+  ".keywords",
+  ".namer",
+  ".textio"
+ ],
+ "links": [],
+ "imports": [
+  "app/config.py",
+  "app/engine/__init__.py",
+  "app/engine/identifiers.py",
+  "app/engine/keywords.py",
+  "app/engine/namer.py",
+  "app/engine/textio.py"
+ ]
+}

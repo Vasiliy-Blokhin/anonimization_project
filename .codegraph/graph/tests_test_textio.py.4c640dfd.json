@@ -1,0 +1,75 @@
+{
+ "path": "tests/test_textio.py",
+ "lang": "python",
+ "hash": "d1126dc387697489d3befd174a668c1c1e78a215",
+ "size": 1664,
+ "tokens_est": 416,
+ "symbols": [
+  {
+   "name": "test_utf8_plain",
+   "kind": "function",
+   "line": 11,
+   "end": 12,
+   "sig": "def test_utf8_plain()",
+   "doc": ""
+  },
+  {
+   "name": "test_utf8_bom_and_crlf_restored_on_write",
+   "kind": "function",
+   "line": 15,
+   "end": 20,
+   "sig": "def test_utf8_bom_and_crlf_restored_on_write()",
+   "doc": ""
+  },
+  {
+   "name": "test_crlf_preserved",
+   "kind": "function",
+   "line": 23,
+   "end": 26,
+   "sig": "def test_crlf_preserved()",
+   "doc": ""
+  },
+  {
+   "name": "test_cp1251_detected_and_kept",
+   "kind": "function",
+   "line": 29,
+   "end": 33,
+   "sig": "def test_cp1251_detected_and_kept()",
+   "doc": ""
+  },
+  {
+   "name": "test_utf16_bom_roundtrip",
+   "kind": "function",
+   "line": 36,
+   "end": 40,
+   "sig": "def test_utf16_bom_roundtrip()",
+   "doc": ""
+  },
+  {
+   "name": "test_binary_rejected",
+   "kind": "function",
+   "line": 43,
+   "end": 45,
+   "sig": "def test_binary_rejected()",
+   "doc": ""
+  },
+  {
+   "name": "test_read_write_roundtrip",
+   "kind": "function",
+   "line": 48,
+   "end": 53,
+   "sig": "def test_read_write_roundtrip(tmp_path)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "codecs",
+  "pytest",
+  "app.engine.textio"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/textio.py"
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "path": "scripts/wait_and_expand.py",
+ "lang": "python",
+ "hash": "b912dbc2d1717e06c8b69fee7c6328d890dd6636",
+ "size": 1470,
+ "tokens_est": 368,
+ "symbols": [
+  {
+   "name": "s",
+   "kind": "const",
+   "line": 12,
+   "end": 12,
+   "sig": "s = json.loads(Path('storage/service_settings.json').read_text(e",
+   "doc": ""
+  },
+  {
+   "name": "ai",
+   "kind": "const",
+   "line": 13,
+   "end": 13,
+   "sig": "ai = s['ai']",
+   "doc": ""
+  },
+  {
+   "name": "URL",
+   "kind": "const",
+   "line": 14,
+   "end": 14,
+   "sig": "URL = ai['url'].rstrip('/')",
+   "doc": ""
+  },
+  {
+   "name": "PW",
+   "kind": "const",
+   "line": 15,
+   "end": 15,
+   "sig": "PW = ai['password']",
+   "doc": ""
+  },
+  {
+   "name": "queue_len",
+   "kind": "function",
+   "line": 18,
+   "end": 23,
+   "sig": "def queue_len()",
+   "doc": ""
+  },
+  {
+   "name": "c",
+   "kind": "const",
+   "line": 38,
+   "end": 38,
+   "sig": "c = AiManagerClient(ai['url'], PW, ai.get('model') or '')",
+   "doc": ""
+  },
+  {
+   "name": "t0",
+   "kind": "const",
+   "line": 40,
+   "end": 40,
+   "sig": "t0 = time.time()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "json",
+  "sys",
+  "time",
+  "urllib.request",
+  "pathlib",
+  "app.ai"
+ ],
+ "links": [],
+ "imports": [
+  "app/ai.py"
+ ]
+}

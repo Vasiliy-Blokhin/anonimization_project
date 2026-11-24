@@ -1,0 +1,128 @@
+{
+ "path": "tests/test_keywords.py",
+ "lang": "python",
+ "hash": "7ec7937059a3bfa2ef8813ffd4861a7b710e6844",
+ "size": 2972,
+ "tokens_est": 743,
+ "symbols": [
+  {
+   "name": "test_parse_single_words",
+   "kind": "function",
+   "line": 4,
+   "end": 7,
+   "sig": "def test_parse_single_words()",
+   "doc": ""
+  },
+  {
+   "name": "test_parse_multiline_and_dedup",
+   "kind": "function",
+   "line": 10,
+   "end": 13,
+   "sig": "def test_parse_multiline_and_dedup()",
+   "doc": ""
+  },
+  {
+   "name": "test_phrases_sorted_longest_first",
+   "kind": "function",
+   "line": 16,
+   "end": 19,
+   "sig": "def test_phrases_sorted_longest_first()",
+   "doc": ""
+  },
+  {
+   "name": "test_match_substring_case_insensitive",
+   "kind": "function",
+   "line": 22,
+   "end": 25,
+   "sig": "def test_match_substring_case_insensitive()",
+   "doc": ""
+  },
+  {
+   "name": "test_match_segment_exact_and_substring",
+   "kind": "function",
+   "line": 28,
+   "end": 32,
+   "sig": "def test_match_segment_exact_and_substring()",
+   "doc": ""
+  },
+  {
+   "name": "test_short_word_not_substring",
+   "kind": "function",
+   "line": 35,
+   "end": 38,
+   "sig": "def test_short_word_not_substring()",
+   "doc": ""
+  },
+  {
+   "name": "test_empty",
+   "kind": "function",
+   "line": 41,
+   "end": 43,
+   "sig": "def test_empty()",
+   "doc": ""
+  },
+  {
+   "name": "test_nested_fragment_inside_longer_word",
+   "kind": "function",
+   "line": 46,
+   "end": 50,
+   "sig": "def test_nested_fragment_inside_longer_word()",
+   "doc": ""
+  },
+  {
+   "name": "test_longest_term_wins",
+   "kind": "function",
+   "line": 53,
+   "end": 57,
+   "sig": "def test_longest_term_wins()",
+   "doc": ""
+  },
+  {
+   "name": "test_several_hits_in_one_word",
+   "kind": "function",
+   "line": 60,
+   "end": 62,
+   "sig": "def test_several_hits_in_one_word()",
+   "doc": ""
+  },
+  {
+   "name": "test_short_word_only_whole",
+   "kind": "function",
+   "line": 65,
+   "end": 67,
+   "sig": "def test_short_word_only_whole()",
+   "doc": ""
+  },
+  {
+   "name": "test_cyrillic_case_insensitive_and_nested",
+   "kind": "function",
+   "line": 70,
+   "end": 74,
+   "sig": "def test_cyrillic_case_insensitive_and_nested()",
+   "doc": ""
+  },
+  {
+   "name": "test_inner_separators_are_interchangeable",
+   "kind": "function",
+   "line": 77,
+   "end": 81,
+   "sig": "def test_inner_separators_are_interchangeable()",
+   "doc": ""
+  },
+  {
+   "name": "test_phrase_with_short_part_needs_separator",
+   "kind": "function",
+   "line": 84,
+   "end": 87,
+   "sig": "def test_phrase_with_short_part_needs_separator()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "app.engine.keywords"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/keywords.py"
+ ]
+}

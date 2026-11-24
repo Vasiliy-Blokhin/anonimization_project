@@ -1,0 +1,198 @@
+{
+ "path": "tests/test_manual.py",
+ "lang": "python",
+ "hash": "2083b598093010ca3ea7e31877a1cf5aad4e42b6",
+ "size": 13461,
+ "tokens_est": 3366,
+ "symbols": [
+  {
+   "name": "PY",
+   "kind": "const",
+   "line": 10,
+   "end": 10,
+   "sig": "PY = 'клиент = \"Клиент\"\\nx = 1  # Клиент\\nCLIENT = 2\\nfoo клиенты",
+   "doc": ""
+  },
+  {
+   "name": "project",
+   "kind": "function",
+   "line": 20,
+   "end": 24,
+   "sig": "def project(tmp_path, files)",
+   "doc": ""
+  },
+  {
+   "name": "plan_for",
+   "kind": "function",
+   "line": 27,
+   "end": 29,
+   "sig": "def plan_for(tmp_path, *rules)",
+   "doc": ""
+  },
+  {
+   "name": "test_literal_replace_records_changed_lines",
+   "kind": "function",
+   "line": 32,
+   "end": 51,
+   "sig": "def test_literal_replace_records_changed_lines(tmp_path, fake_storage)",
+   "doc": ""
+  },
+  {
+   "name": "test_whole_words_and_case",
+   "kind": "function",
+   "line": 54,
+   "end": 62,
+   "sig": "def test_whole_words_and_case(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_regex_with_group",
+   "kind": "function",
+   "line": 65,
+   "end": 68,
+   "sig": "def test_regex_with_group(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_inline_deletion_keeps_line",
+   "kind": "function",
+   "line": 71,
+   "end": 78,
+   "sig": "def test_inline_deletion_keeps_line(tmp_path, fake_storage)",
+   "doc": ""
+  },
+  {
+   "name": "test_whole_line_deletion_is_reversible",
+   "kind": "function",
+   "line": 85,
+   "end": 98,
+   "sig": "def test_whole_line_deletion_is_reversible(tmp_path, fake_storage, find, regex)",
+   "doc": ""
+  },
+  {
+   "name": "test_identical_lines_share_one_record",
+   "kind": "function",
+   "line": 101,
+   "end": 111,
+   "sig": "def test_identical_lines_share_one_record(tmp_path, fake_storage)",
+   "doc": ""
+  },
+  {
+   "name": "test_targets_glob_directory_and_explicit_file",
+   "kind": "function",
+   "line": 114,
+   "end": 130,
+   "sig": "def test_targets_glob_directory_and_explicit_file(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_targets_outside_project_root_rejected",
+   "kind": "function",
+   "line": 133,
+   "end": 141,
+   "sig": "def test_targets_outside_project_root_rejected(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_overlapping_rules_first_wins",
+   "kind": "function",
+   "line": 144,
+   "end": 149,
+   "sig": "def test_overlapping_rules_first_wins(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_conflict_with_existing_line_is_warned",
+   "kind": "function",
+   "line": 152,
+   "end": 155,
+   "sig": "def test_conflict_with_existing_line_is_warned(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_stale_plan_is_rejected",
+   "kind": "function",
+   "line": 158,
+   "end": 166,
+   "sig": "def test_stale_plan_is_rejected(tmp_path, fake_storage)",
+   "doc": ""
+  },
+  {
+   "name": "test_invalid_rules_rejected",
+   "kind": "function",
+   "line": 174,
+   "end": 177,
+   "sig": "def test_invalid_rules_rejected(tmp_path, rule)",
+   "doc": ""
+  },
+  {
+   "name": "test_invalid_group_reference_in_replacement",
+   "kind": "function",
+   "line": 180,
+   "end": 183,
+   "sig": "def test_invalid_group_reference_in_replacement(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_encoding_and_line_endings_kept",
+   "kind": "function",
+   "line": 186,
+   "end": 196,
+   "sig": "def test_encoding_and_line_endings_kept(tmp_path, fake_storage)",
+   "doc": ""
+  },
+  {
+   "name": "test_binary_and_missing_files_reported_not_touched",
+   "kind": "function",
+   "line": 199,
+   "end": 203,
+   "sig": "def test_binary_and_missing_files_reported_not_touched(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_two_edits_on_one_line_give_one_record",
+   "kind": "function",
+   "line": 206,
+   "end": 214,
+   "sig": "def test_two_edits_on_one_line_give_one_record(tmp_path, fake_storage)",
+   "doc": ""
+  },
+  {
+   "name": "test_multiline_match_merges_lines_reversibly",
+   "kind": "function",
+   "line": 217,
+   "end": 226,
+   "sig": "def test_multiline_match_merges_lines_reversibly(tmp_path, fake_storage)",
+   "doc": ""
+  },
+  {
+   "name": "test_several_deleted_lines_are_restored_in_place",
+   "kind": "function",
+   "line": 235,
+   "end": 245,
+   "sig": "def test_several_deleted_lines_are_restored_in_place(tmp_path, fake_storage, src, find)",
+   "doc": "После удаления нумерация строк сдвигается: восстановление должно вернуть"
+  },
+  {
+   "name": "test_selective_undo_keeps_indentation",
+   "kind": "function",
+   "line": 248,
+   "end": 260,
+   "sig": "def test_selective_undo_keeps_indentation(tmp_path, fake_storage)",
+   "doc": "Строка возвращается точно — с отступом: для Python потеря отступа ломает код."
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "pytest",
+  "app.engine.codebase",
+  "app.engine.keywords",
+  "app.engine.manual"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/codebase.py",
+  "app/engine/keywords.py",
+  "app/engine/manual.py"
+ ]
+}

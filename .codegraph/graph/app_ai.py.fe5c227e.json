@@ -1,0 +1,132 @@
+{
+ "path": "app/ai.py",
+ "lang": "python",
+ "hash": "dc681ca9fa229629ff3878903186c907c6dc4cb0",
+ "size": 8499,
+ "tokens_est": 2125,
+ "symbols": [
+  {
+   "name": "AiError",
+   "kind": "class",
+   "line": 18,
+   "end": 19,
+   "sig": "class AiError(Exception)",
+   "doc": ""
+  },
+  {
+   "name": "AiManagerClient",
+   "kind": "class",
+   "line": 22,
+   "end": 200,
+   "sig": "class AiManagerClient",
+   "doc": ""
+  },
+  {
+   "name": "__init__",
+   "kind": "method",
+   "line": 23,
+   "end": 30,
+   "sig": "def __init__(self, url, password, model, timeout)",
+   "doc": ""
+  },
+  {
+   "name": "configured",
+   "kind": "method",
+   "line": 33,
+   "end": 34,
+   "sig": "def configured(self)",
+   "doc": ""
+  },
+  {
+   "name": "_headers",
+   "kind": "method",
+   "line": 36,
+   "end": 48,
+   "sig": "def _headers(self, timeout)",
+   "doc": ""
+  },
+  {
+   "name": "_request",
+   "kind": "method",
+   "line": 50,
+   "end": 73,
+   "sig": "def _request(self, path, payload, timeout)",
+   "doc": ""
+  },
+  {
+   "name": "models_info",
+   "kind": "method",
+   "line": 75,
+   "end": 79,
+   "sig": "def models_info(self)",
+   "doc": "Сырые описания моделей (поля id/active и т.п.)."
+  },
+  {
+   "name": "list_models",
+   "kind": "method",
+   "line": 81,
+   "end": 82,
+   "sig": "def list_models(self)",
+   "doc": ""
+  },
+  {
+   "name": "active_model",
+   "kind": "method",
+   "line": 84,
+   "end": 93,
+   "sig": "def active_model(self)",
+   "doc": "Активная модель менеджера; если неизвестно — первая из списка."
+  },
+  {
+   "name": "resolve_model",
+   "kind": "method",
+   "line": 95,
+   "end": 113,
+   "sig": "def resolve_model(self)",
+   "doc": "Модель для запроса: явно заданная, если она активна, иначе активная."
+  },
+  {
+   "name": "chat",
+   "kind": "method",
+   "line": 115,
+   "end": 127,
+   "sig": "def chat(self, prompt, timeout, max_tokens)",
+   "doc": "Стандартный OpenAI-запрос chat/completions. Возвращает сырой ответ."
+  },
+  {
+   "name": "probe",
+   "kind": "method",
+   "line": 129,
+   "end": 145,
+   "sig": "def probe(self, timeout)",
+   "doc": "Реальная проверка работы модели: короткий запрос, замер времени."
+  },
+  {
+   "name": "expand_terms",
+   "kind": "method",
+   "line": 147,
+   "end": 173,
+   "sig": "def expand_terms(self, semantic, existing, limit, timeout)",
+   "doc": "Расширить смысловое описание списком терминов для поиска."
+  },
+  {
+   "name": "_parse_terms",
+   "kind": "method",
+   "line": 176,
+   "end": 200,
+   "sig": "def _parse_terms(text, existing, limit)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "json",
+  "re",
+  "time",
+  "urllib.error",
+  "urllib.request",
+  "typing"
+ ],
+ "links": [],
+ "imports": []
+}

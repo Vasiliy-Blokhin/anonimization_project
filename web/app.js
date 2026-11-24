@@ -11,6 +11,9 @@ const state = {
   keywordsPresent: false,
   semanticPresent: false,
   instructionLoaded: false,
+  manualRules: [],       // список правок вкладки «Ручные правки»
+  manualPreviewId: null, // предпросмотр, к которому относится «Применить»
+  manualTotal: 0,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -106,6 +109,7 @@ window.selectProject = (slug) => {
   $("projectSelect").value = slug;
   loadConfig().then(refreshAvailability);
   loadJournal();
+  resetManualTab();
 };
 
 window.deleteProject = async (slug) => {
@@ -268,6 +272,7 @@ const KIND_LABELS_CODE = {
   identifier: "идентификатор", string: "строка", comment: "комментарий",
   comment_remove: "комментарий", docstring: "докстринг",
   docstring_remove: "докстринг", endpoint: "эндпоинт",
+  manual: "ручная правка", manual_delete: "удалённая строка",
 };
 
 function renderPlan(files) {
@@ -315,6 +320,232 @@ $("btnCodeRestore").onclick = async () => {
       + (res.errors.length ? `. Ошибок: ${res.errors.length}` : ""));
   } catch (e) { toast(e.message, true); }
 };
+
+// ---------------------------------------------------------------------------
+// Ручные правки
+// ---------------------------------------------------------------------------
+
+const MANUAL_FLAGS = { regex: "regex", case_sensitive: "Aa", whole_words: "слова" };
+
+function clip(text, max) {
+  text = String(text ?? "");
+  return text.length > max ? text.slice(0, max - 1) + "…" : text;
+}
+
+// форма слова по числу: plural(3, ["замена", "замены", "замен"]) -> "замены"
+function plural(n, forms) {
+  const n10 = n % 10;
+  const n100 = n % 100;
+  const index = (n10 === 1 && n100 !== 11) ? 0
+    : (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) ? 1 : 2;
+  return forms[index];
+}
+
+function manualRulesKey() {
+  return "manualRules:" + (state.activeSlug || "");
+}
+
+function saveManualRules() {
+  localStorage.setItem(manualRulesKey(), JSON.stringify(state.manualRules));
+}
+
+function loadManualRules() {
+  try {
+    state.manualRules = JSON.parse(localStorage.getItem(manualRulesKey()) || "[]");
+  } catch (e) { state.manualRules = []; }
+  renderManualRules();
+}
+
+window.removeManualRule = (i) => {
+  state.manualRules.splice(i, 1);
+  saveManualRules();
+  renderManualRules();
+  invalidateManualPreview();
+};
+
+function renderManualRules() {
+  const box = $("manualRules");
+  const rules = state.manualRules;
+  $("manualRulesBadge").textContent = rules.length || "";
+  if (!rules.length) {
+    box.innerHTML = '<p class="hint">Список пуст — заполните форму слева и нажмите «Добавить в список».</p>';
+    return;
+  }
+  box.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>№</th><th>Где</th><th>Найти</th><th>Заменить на</th><th></th></tr></thead>
+    <tbody>${rules.map((r, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td title="${esc(r.target)}">${esc(clip(r.target, 36))}</td>
+        <td class="manual-cell" title="${esc(r.find)}">${esc(clip(r.find, 44))}</td>
+        <td class="manual-cell" title="${esc(r.replace)}">${r.replace ? esc(clip(r.replace, 44)) : "<i>(удалить)</i>"}</td>
+        <td class="nowrap">${Object.keys(MANUAL_FLAGS).filter((k) => r[k])
+          .map((k) => `<span class="flag">${MANUAL_FLAGS[k]}</span>`).join("")}
+          <button class="link-btn danger" title="убрать из списка" onclick="removeManualRule(${i})">✕</button></td>
+      </tr>`).join("")}</tbody></table></div>`;
+}
+
+// файл и флаги из формы; текст поиска правка добавляет сама
+function manualBase() {
+  const target = $("manualTarget").value.trim();
+  if (!target) { toast("Укажите файл, каталог или маску", true); return null; }
+  return {
+    target,
+    regex: $("manualRegex").checked,
+    case_sensitive: $("manualCase").checked,
+    whole_words: $("manualWords").checked,
+  };
+}
+
+function invalidateManualPreview(message = "Список правок изменился — нажмите «Проверить».") {
+  state.manualPreviewId = null;
+  state.manualTotal = 0;
+  $("btnManualApply").disabled = true;
+  $("manualBadge").textContent = "";
+  $("manualPreview").innerHTML = `<p class="hint">${message}</p>`;
+}
+
+function resetManualTab() {
+  loadManualRules();
+  invalidateManualPreview("Добавьте правки в список и нажмите «Проверить».");
+  loadManualFiles();
+}
+
+$("btnManualAdd").onclick = () => {
+  const base = manualBase();
+  if (!base) return;
+  const find = $("manualFind").value;
+  if (!find) return toast("Укажите, что найти", true);
+  state.manualRules.push({ ...base, find, replace: $("manualReplace").value });
+  saveManualRules();
+  renderManualRules();
+  invalidateManualPreview();
+  $("manualFind").value = "";
+  $("manualReplace").value = "";
+};
+
+$("btnManualFormClear").onclick = () => {
+  for (const id of ["manualTarget", "manualFind", "manualReplace", "manualBatch"]) $(id).value = "";
+  for (const id of ["manualRegex", "manualCase", "manualWords"]) $(id).checked = false;
+};
+
+$("btnManualBatch").onclick = () => {
+  const base = manualBase();
+  if (!base) return;
+  const rows = $("manualBatch").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  const pairs = [];
+  let skipped = 0;
+  for (const row of rows) {
+    const at = row.indexOf("=>");
+    const find = at === -1 ? "" : row.slice(0, at).trim();
+    if (find) pairs.push({ ...base, find, replace: row.slice(at + 2).trim() });
+    else skipped++;
+  }
+  if (!pairs.length) return toast("Строки вида «старое => новое» не найдены", true);
+  state.manualRules.push(...pairs);
+  saveManualRules();
+  renderManualRules();
+  invalidateManualPreview();
+  $("manualBatch").value = "";
+  toast(`Добавлено пар: ${pairs.length}` + (skipped ? `, пропущено строк: ${skipped}` : ""));
+};
+
+$("btnManualClear").onclick = () => {
+  if (!state.manualRules.length) return;
+  if (!confirm("Очистить список правок?")) return;
+  state.manualRules = [];
+  saveManualRules();
+  renderManualRules();
+  invalidateManualPreview();
+};
+
+function highlight(text, from, to) {
+  text = String(text ?? "");
+  return esc(text.slice(0, from)) + `<mark>${esc(text.slice(from, to))}</mark>` + esc(text.slice(to));
+}
+
+function renderManualPreview(res) {
+  const parts = [];
+  if (res.errors.length) {
+    parts.push(`<p class="warn">${res.errors.map((e) => "⚠ " + esc(e)).join("<br>")}</p>`);
+  }
+  if (!res.files.length && !res.errors.length) parts.push('<p class="hint">Совпадений не найдено.</p>');
+  for (const f of res.files) {
+    const extra = f.matches > f.samples.length ? f.matches - f.samples.length : 0;
+    parts.push(`<details class="plan-file"${res.files.length <= 3 ? " open" : ""}>
+      <summary>${esc(f.path)} <span class="count">${f.matches} ${plural(f.matches, ["замена", "замены", "замен"])} · ${esc(f.encoding)}</span></summary>
+      ${f.warnings.map((w) => `<p class="warn inset">⚠ ${esc(w)}</p>`).join("")}
+      ${f.samples.map((s) => `<div class="rep manual-rep">
+          <span class="ln">стр.${s.line}</span>
+          <span class="old">${highlight(s.before, s.b0, s.b1)}</span><span class="arr">→</span>
+          <span class="new">${s.removed ? "<i>(строка удалена)</i>" : highlight(s.after, s.a0, s.a1)}</span>
+        </div>`).join("")}
+      ${extra ? `<p class="hint inset">… ещё ${extra}</p>` : ""}
+    </details>`);
+  }
+  $("manualPreview").innerHTML = parts.join("");
+}
+
+$("btnManualPreview").onclick = async () => {
+  if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  if (!state.manualRules.length) return toast("Список правок пуст", true);
+  const btn = $("btnManualPreview");
+  btn.disabled = true;
+  try {
+    const res = await api(`/api/projects/${state.activeSlug}/manual/preview`, {
+      method: "POST", body: JSON.stringify({ rules: state.manualRules }),
+    });
+    state.manualPreviewId = res.preview_id;
+    state.manualTotal = res.total;
+    $("btnManualApply").disabled = !(res.total > 0);
+    $("manualBadge").textContent = res.total;
+    renderManualPreview(res);
+  } catch (e) {
+    invalidateManualPreview("Предпросмотр не построен — исправьте правки.");
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$("btnManualApply").onclick = async () => {
+  if (!state.manualPreviewId) return;
+  if (!confirm(`Применить правки? Совпадений: ${state.manualTotal}. `
+      + "Оригиналы файлов будут сохранены в журнале.")) return;
+  let appliedFiles = 0;
+  try {
+    const res = await api(`/api/projects/${state.activeSlug}/manual/apply`, {
+      method: "POST",
+      body: JSON.stringify({ preview_id: state.manualPreviewId, label: $("manualIterLabel").value }),
+    });
+    appliedFiles = res.applied_files;
+    toast(`Итерация #${res.session_id}: строк изменено ${res.applied_replacements} `
+      + `в ${res.applied_files} ${plural(res.applied_files, ["файле", "файлах", "файлах"])}`
+      + (res.errors.length ? `. Ошибок: ${res.errors.length}` : ""));
+    if (res.errors.length) console.warn(res.errors);
+    if (res.applied_files) {
+      // применённые правки из списка убираем — повторное применение не нужно
+      state.manualRules = [];
+      saveManualRules();
+      renderManualRules();
+      $("manualIterLabel").value = "";
+    }
+  } catch (e) { toast(e.message, true); }
+  invalidateManualPreview(appliedFiles
+    ? "Правки применены — записи появились на вкладке «Журнал»."
+    : "Правки не применены — проверьте их заново.");
+};
+
+async function loadManualFiles() {
+  if (!state.activeSlug) return;
+  try {
+    const res = await api(`/api/projects/${state.activeSlug}/files`);
+    $("manualFiles").innerHTML = res.files.map((f) => `<option value="${esc(f)}">`).join("");
+    const cut = res.total > res.files.length ? `, показаны первые ${res.files.length}` : "";
+    $("manualRoot").textContent =
+      `корень: ${res.root} (${res.total} ${plural(res.total, ["файл", "файла", "файлов"])}${cut})`;
+  } catch (e) { /* список недоступен — путь можно ввести вручную */ }
+}
 
 // ---------------------------------------------------------------------------
 // База данных
@@ -437,6 +668,8 @@ $("btnDbRestore").onclick = async () => {
 // Журнал: группировка по итерациям, выборочная отмена/повтор
 // ---------------------------------------------------------------------------
 
+const MODE_LABELS = { apply: "замены", restore: "восстановление", manual: "ручные правки" };
+
 async function loadJournal() {
   if (!state.activeSlug) return;
   // сохранить состояние страницы: раскрытые группы и позицию прокрутки
@@ -474,7 +707,7 @@ async function loadJournal() {
       <details class="session-group" data-sess="${s.id}" ${isOpen}>
         <summary>
           <span class="sess-title">${esc(label)}</span>
-          <span class="count">#${s.id} · ${scopeName} · ${s.mode}
+          <span class="count">#${s.id} · ${scopeName} · ${MODE_LABELS[s.mode] || s.mode}
             · ${fmtDate(s.started_at)} · записей: ${s.changes_total}
             · активных: ${s.changes_active}</span>
           ${canDelete && s.changes_total > 0
@@ -492,8 +725,8 @@ async function loadJournal() {
                 <td>${c.id}</td>
                 <td>${esc(c.path || "")}</td>
                 <td>${esc(KIND_LABELS[c.kind] || KIND_LABELS_CODE[c.kind] || c.kind)}</td>
-                <td>${esc(c.original)}${c.occurrences > 1 ? ` <span class="count" title="связанных одинаковых значений в файле">×${c.occurrences}</span>` : ""}</td>
-                <td>${esc(c.replaced)}</td>
+                <td title="${esc(c.original)}">${esc(clip(c.original, 120))}${c.occurrences > 1 ? ` <span class="count" title="связанных одинаковых значений в файле">×${c.occurrences}</span>` : ""}</td>
+                <td title="${esc(c.replaced)}">${c.replaced ? esc(clip(c.replaced, 120)) : "<i>(удалено)</i>"}</td>
                 <td class="status-${c.status}">${c.status === "applied" ? "применено" : "восстановлено"}</td>
                 <td>${fmtDate(c.created_at)}</td>
                 <td><button class="link-btn" title="${c.status === "applied" ? "вернуть оригинал во всех связанных местах" : "повторить замену во всех связанных местах"}"
@@ -574,6 +807,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
     tab.classList.add("active");
     $(`tab-${tab.dataset.tab}`).classList.add("active");
     if (tab.dataset.tab === "journal") loadJournal();
+    if (tab.dataset.tab === "manual") loadManualFiles();
     if (tab.dataset.tab === "instruction") loadInstruction();
     if (tab.dataset.tab === "projects") loadProjects();
   };
@@ -723,4 +957,5 @@ function openHashTab() {
 loadServiceSettings().catch(() => {});
 loadProjects()
   .then(openHashTab)
-  .catch((e) => { toast(e.message, true); openHashTab(); });
+  .then(resetManualTab)
+  .catch((e) => { toast(e.message, true); openHashTab(); resetManualTab(); });

@@ -1,0 +1,72 @@
+{
+ "path": "tests/test_identifiers.py",
+ "lang": "python",
+ "hash": "308c72293dcc3a9c801bed89caa01295aade2a6f",
+ "size": 2283,
+ "tokens_est": 571,
+ "symbols": [
+  {
+   "name": "test_language_detection",
+   "kind": "function",
+   "line": 4,
+   "end": 8,
+   "sig": "def test_language_detection()",
+   "doc": ""
+  },
+  {
+   "name": "test_extract_python",
+   "kind": "function",
+   "line": 11,
+   "end": 28,
+   "sig": "def test_extract_python()",
+   "doc": ""
+  },
+  {
+   "name": "test_extract_js_template",
+   "kind": "function",
+   "line": 31,
+   "end": 35,
+   "sig": "def test_extract_js_template()",
+   "doc": ""
+  },
+  {
+   "name": "test_endpoints",
+   "kind": "function",
+   "line": 38,
+   "end": 41,
+   "sig": "def test_endpoints()",
+   "doc": ""
+  },
+  {
+   "name": "test_no_overlap_spans",
+   "kind": "function",
+   "line": 44,
+   "end": 49,
+   "sig": "def test_no_overlap_spans()",
+   "doc": ""
+  },
+  {
+   "name": "test_extract_cyrillic_identifiers",
+   "kind": "function",
+   "line": 52,
+   "end": 60,
+   "sig": "def test_extract_cyrillic_identifiers()",
+   "doc": ""
+  },
+  {
+   "name": "test_endpoints_cyrillic",
+   "kind": "function",
+   "line": 63,
+   "end": 65,
+   "sig": "def test_endpoints_cyrillic()",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "app.engine.identifiers"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/identifiers.py"
+ ]
+}

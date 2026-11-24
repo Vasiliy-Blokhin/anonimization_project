@@ -74,3 +74,54 @@ def test_mask_text():
     out = n.mask_text("Заказчик customer подписал договор", KW)
     assert "customer" not in out.lower()
     assert "[MASK_" in out
+
+
+def test_segment_mask_nested_fragment_keeps_rest():
+    n = NeutralNamer()
+    assert n.segment_mask("getcustomerdata", KW) == "getd1data"
+    assert n.segment_mask("customers", KW) == "d2s"
+    assert n.segment_mask("customername", KW) == "d3name"
+
+
+def test_segment_mask_case_follows_identifier():
+    n = NeutralNamer()
+    assert n.segment_mask("customername", KW) == "d1name"
+    assert n.segment_mask("CustomerName", KW) == "D1Name"  # тот же номер — свой регистр
+
+
+def test_split_segments_cyrillic():
+    assert [s[0] for s in split_segments("РеакторБлок")] == ["Реактор", "Блок"]
+    assert [s[0] for s in split_segments("реакторБлоков")] == ["реактор", "Блоков"]
+    assert [s[0] for s in split_segments("РЕАКТОР_БЛОК")] == ["РЕАКТОР", "БЛОК"]
+
+
+def test_segment_mask_cyrillic():
+    kw = KeywordSet.parse("реактор")
+    n = NeutralNamer()
+    assert n.segment_mask("РеакторБлок", kw) == "D1Блок"
+    assert n.segment_mask("получить_реактор", kw) == "получить_d2"
+    assert n.segment_mask("реакторногосостояние", kw) == "d3ногосостояние"
+    assert n.segment_mask("блоков", kw) is None
+
+
+def test_segment_mask_short_word_whole_segment_only():
+    kw = KeywordSet.parse("id")
+    n = NeutralNamer()
+    assert n.segment_mask("customerId", kw) == "customerD1"
+    assert n.segment_mask("customer_id", kw) == "customer_d2"  # другой идентификатор — свой номер
+    assert n.segment_mask("identifier", kw) is None
+
+
+def test_mask_text_nested_in_cyrillic_word():
+    kw = KeywordSet.parse("заказчик")
+    n = NeutralNamer()
+    out = n.mask_text("Заказчик подписал договор с Заказчиком", kw)
+    assert out == "[MASK_1] подписал договор с [MASK_1]ом"
+    assert "аказчик" not in out
+
+
+def test_full_name_cyrillic_type_suffix():
+    n = NeutralNamer()
+    assert n.full_name("имя_клиента", "column").endswith("_txt")
+    assert n.full_name("дата_создания", "column").endswith("_ts")
+    assert n.full_name("статус_блока", "column").endswith("_st")

@@ -80,6 +80,78 @@ def test_apply_without_plan(client, sample_repo):
     assert res.status_code == 400
 
 
+def test_manual_edits_flow(client, tmp_path):
+    src = tmp_path / "src" / "a.py"
+    src.parent.mkdir()
+    src.write_text("клиент = 1\nx = 2\n", encoding="utf-8")
+    p = _create_project(client, tmp_path, name="API-ручные")
+    slug = p["slug"]
+
+    res = client.get(f"/api/projects/{slug}/files")
+    assert res.status_code == 200 and res.json()["files"] == ["src/a.py"]
+
+    res = client.post(f"/api/projects/{slug}/manual/preview", json={"rules": [
+        {"target": "src", "find": "клиент", "replace": "заказчик", "whole_words": True}]})
+    assert res.status_code == 200, res.text
+    preview = res.json()
+    assert preview["total"] == 1
+    assert preview["files"][0]["path"] == "src/a.py"
+    assert preview["files"][0]["samples"][0]["line"] == 1
+
+    # применение — только по показанному предпросмотру и только один раз
+    assert client.post(f"/api/projects/{slug}/manual/apply",
+                       json={"preview_id": "nope"}).status_code == 400
+    res = client.post(f"/api/projects/{slug}/manual/apply",
+                      json={"preview_id": preview["preview_id"], "label": "Ручная"})
+    assert res.status_code == 200, res.text
+    applied = res.json()
+    assert (applied["applied_files"], applied["applied_changes"]) == (1, 1)
+    assert not applied["errors"]
+    assert client.post(f"/api/projects/{slug}/manual/apply",
+                       json={"preview_id": preview["preview_id"]}).status_code == 400
+    assert src.read_text("utf-8") == "заказчик = 1\nx = 2\n"
+
+    changes = client.get(f"/api/projects/{slug}/changes?scope=code").json()["items"]
+    manual = [c for c in changes if c["kind"] == "manual"]
+    assert len(manual) == 1 and manual[0]["occurrences"] == 1
+    sessions = client.get(f"/api/projects/{slug}/sessions").json()["sessions"]
+    assert (sessions[0]["mode"], sessions[0]["label"]) == ("manual", "Ручная")
+
+    # отмена и повтор — как у автоматических замен
+    res = client.post(f"/api/projects/{slug}/changes/{manual[0]['id']}/restore")
+    assert res.status_code == 200 and res.json()["status"] == "restored"
+    assert src.read_text("utf-8") == "клиент = 1\nx = 2\n"
+    client.post(f"/api/projects/{slug}/changes/{manual[0]['id']}/restore")
+    assert src.read_text("utf-8") == "заказчик = 1\nx = 2\n"
+
+    # некорректные правки
+    assert client.post(f"/api/projects/{slug}/manual/preview",
+                       json={"rules": []}).status_code == 400
+    res = client.post(f"/api/projects/{slug}/manual/preview", json={"rules": [
+        {"target": "src", "find": "(", "replace": "", "regex": True}]})
+    assert res.status_code == 400 and "Некорректное" in res.json()["detail"]
+
+
+def test_code_flow_cyrillic(client, tmp_path):
+    original = 'реактор_блока = "Реакторные"\n# реакторного\n'
+    (tmp_path / "Реактор.py").write_text(original, encoding="utf-8")
+    p = _create_project(client, tmp_path, name="API-кириллица")
+    slug = p["slug"]
+
+    res = client.post(f"/api/projects/{slug}/code/scan", json={"keywords": "реактор"})
+    assert res.status_code == 200, res.text
+    scan = res.json()
+    assert scan["total_replacements"] == 3 and scan["files"][0]["path"] == "Реактор.py"
+
+    res = client.post(f"/api/projects/{slug}/code/apply", json={"keywords": scan["plan_id"]})
+    assert res.status_code == 200 and not res.json()["errors"], res.text
+    assert "еактор" not in (tmp_path / "Реактор.py").read_text("utf-8").lower()
+
+    res = client.post(f"/api/projects/{slug}/code/restore")
+    assert res.status_code == 200 and not res.json()["errors"]
+    assert (tmp_path / "Реактор.py").read_text("utf-8") == original
+
+
 def test_unknown_project(client):
     assert client.get("/api/projects/nope/config").status_code == 404
     assert client.post("/api/projects/nope/code/restore").status_code == 404

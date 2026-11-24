@@ -1,0 +1,31 @@
+{
+ "exclude_dirs": [
+  ".codegraph",
+  ".git",
+  ".gradle",
+  ".hg",
+  ".idea",
+  ".mypy_cache",
+  ".next",
+  ".nuxt",
+  ".pytest_cache",
+  ".svn",
+  ".venv",
+  ".vscode",
+  "__pycache__",
+  "bin",
+  "build",
+  "coverage",
+  "dist",
+  "node_modules",
+  "obj",
+  "out",
+  "site-packages",
+  "target",
+  "vendor",
+  "venv"
+ ],
+ "exclude_globs": [],
+ "include_globs": [],
+ "max_file_kb": 512
+}

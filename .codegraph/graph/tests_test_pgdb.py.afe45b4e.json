@@ -1,0 +1,121 @@
+{
+ "path": "tests/test_pgdb.py",
+ "lang": "python",
+ "hash": "864d6738cad0d12538ed95e8b4967e85381146d4",
+ "size": 7047,
+ "tokens_est": 1762,
+ "symbols": [
+  {
+   "name": "SCHEMA_SQL",
+   "kind": "const",
+   "line": 19,
+   "end": 19,
+   "sig": "SCHEMA_SQL = (Path(__file__).resolve().parent.parent / 'test_projects' / ",
+   "doc": ""
+  },
+  {
+   "name": "TRIGGER_SQL",
+   "kind": "const",
+   "line": 22,
+   "end": 22,
+   "sig": "TRIGGER_SQL = '\\nCREATE OR REPLACE FUNCTION reactor_core.log_assembly_chan",
+   "doc": ""
+  },
+  {
+   "name": "DB",
+   "kind": "const",
+   "line": 35,
+   "end": 35,
+   "sig": "DB = 'anonym_test_pytest'",
+   "doc": ""
+  },
+  {
+   "name": "KW",
+   "kind": "const",
+   "line": 36,
+   "end": 36,
+   "sig": "KW = KeywordSet.parse('reactor, radiation, dosimeter, assembly, e",
+   "doc": ""
+  },
+  {
+   "name": "_params",
+   "kind": "function",
+   "line": 39,
+   "end": 46,
+   "sig": "def _params(dbname)",
+   "doc": ""
+  },
+  {
+   "name": "_can_connect",
+   "kind": "function",
+   "line": 49,
+   "end": 58,
+   "sig": "def _can_connect()",
+   "doc": ""
+  },
+  {
+   "name": "pytestmark",
+   "kind": "const",
+   "line": 61,
+   "end": 61,
+   "sig": "pytestmark = pytest.mark.skipif(os.environ.get('PGPASSWORD') is None or n",
+   "doc": ""
+  },
+  {
+   "name": "pg_engine",
+   "kind": "function",
+   "line": 67,
+   "end": 100,
+   "sig": "def pg_engine(manager)",
+   "doc": "Тестовая БД со схемой, прогон apply+restore, затем cleanup."
+  },
+  {
+   "name": "_catalog_names",
+   "kind": "function",
+   "line": 103,
+   "end": 110,
+   "sig": "def _catalog_names(engine)",
+   "doc": ""
+  },
+  {
+   "name": "_rows_total",
+   "kind": "function",
+   "line": 113,
+   "end": 126,
+   "sig": "def _rows_total(engine)",
+   "doc": "Суммарное число строк по всем пользовательским таблицам."
+  },
+  {
+   "name": "_view_count",
+   "kind": "function",
+   "line": 129,
+   "end": 137,
+   "sig": "def _view_count(engine)",
+   "doc": ""
+  },
+  {
+   "name": "test_apply_and_restore",
+   "kind": "function",
+   "line": 140,
+   "end": 190,
+   "sig": "def test_apply_and_restore(pg_engine, manager, tmp_path)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "os",
+  "pathlib",
+  "psycopg2",
+  "pytest",
+  "app.engine.keywords",
+  "app.engine.namer",
+  "app.engine.pgdb"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/keywords.py",
+  "app/engine/namer.py",
+  "app/engine/pgdb.py"
+ ]
+}

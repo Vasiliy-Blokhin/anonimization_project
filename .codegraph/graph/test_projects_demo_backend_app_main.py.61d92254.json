@@ -1,0 +1,84 @@
+{
+ "path": "test_projects/demo_backend/app/main.py",
+ "lang": "python",
+ "hash": "cda538f26449e92857ac4bc2fe2d69aef4fe8017",
+ "size": 3216,
+ "tokens_est": 804,
+ "symbols": [
+  {
+   "name": "app",
+   "kind": "const",
+   "line": 9,
+   "end": 9,
+   "sig": "app = FastAPI()",
+   "doc": ""
+  },
+  {
+   "name": "get_db",
+   "kind": "function",
+   "line": 12,
+   "end": 13,
+   "sig": "async def get_db()",
+   "doc": ""
+  },
+  {
+   "name": "get_d3_units",
+   "kind": "function",
+   "line": 23,
+   "end": 27,
+   "sig": "async def get_d3_units(db)",
+   "doc": ""
+  },
+  {
+   "name": "get_d9_unit_by_id",
+   "kind": "function",
+   "line": 30,
+   "end": 35,
+   "sig": "async def get_d9_unit_by_id(d8_id, db)",
+   "doc": ""
+  },
+  {
+   "name": "get_d10_telemetry",
+   "kind": "function",
+   "line": 38,
+   "end": 48,
+   "sig": "async def get_d10_telemetry(d8_id, db)",
+   "doc": ""
+  },
+  {
+   "name": "get_personnel",
+   "kind": "function",
+   "line": 51,
+   "end": 55,
+   "sig": "async def get_personnel(db)",
+   "doc": ""
+  },
+  {
+   "name": "get_personnel_dosimetry",
+   "kind": "function",
+   "line": 58,
+   "end": 70,
+   "sig": "async def get_personnel_dosimetry(personnel_id, db)",
+   "doc": ""
+  },
+  {
+   "name": "create_dosimetry_record",
+   "kind": "function",
+   "line": 73,
+   "end": 79,
+   "sig": "async def create_dosimetry_record(record, db)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "fastapi",
+  "pydantic",
+  "typing",
+  "asyncpg",
+  ".models"
+ ],
+ "links": [],
+ "imports": [
+  "test_projects/demo_backend/app/models.py"
+ ]
+}

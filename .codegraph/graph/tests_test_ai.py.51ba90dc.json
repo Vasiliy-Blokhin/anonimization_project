@@ -1,0 +1,131 @@
+{
+ "path": "tests/test_ai.py",
+ "lang": "python",
+ "hash": "daafad563bdd4958e51b108fb9d230343b453083",
+ "size": 3467,
+ "tokens_est": 867,
+ "symbols": [
+  {
+   "name": "TestParseTerms",
+   "kind": "class",
+   "line": 11,
+   "end": 33,
+   "sig": "class TestParseTerms",
+   "doc": ""
+  },
+  {
+   "name": "test_basic",
+   "kind": "method",
+   "line": 12,
+   "end": 15,
+   "sig": "def test_basic(self)",
+   "doc": ""
+  },
+  {
+   "name": "test_dedupes_existing",
+   "kind": "method",
+   "line": 17,
+   "end": 20,
+   "sig": "def test_dedupes_existing(self)",
+   "doc": ""
+  },
+  {
+   "name": "test_limit",
+   "kind": "method",
+   "line": 22,
+   "end": 25,
+   "sig": "def test_limit(self)",
+   "doc": ""
+  },
+  {
+   "name": "test_no_json",
+   "kind": "method",
+   "line": 27,
+   "end": 29,
+   "sig": "def test_no_json(self)",
+   "doc": ""
+  },
+  {
+   "name": "test_bad_json",
+   "kind": "method",
+   "line": 31,
+   "end": 33,
+   "sig": "def test_bad_json(self)",
+   "doc": ""
+  },
+  {
+   "name": "TestExpandTerms",
+   "kind": "class",
+   "line": 36,
+   "end": 52,
+   "sig": "class TestExpandTerms",
+   "doc": ""
+  },
+  {
+   "name": "test_expand_via_stub_chat",
+   "kind": "method",
+   "line": 37,
+   "end": 48,
+   "sig": "def test_expand_via_stub_chat(self, monkeypatch)",
+   "doc": ""
+  },
+  {
+   "name": "test_configured",
+   "kind": "method",
+   "line": 50,
+   "end": 52,
+   "sig": "def test_configured(self)",
+   "doc": ""
+  },
+  {
+   "name": "TestHttpAgainstStub",
+   "kind": "class",
+   "line": 55,
+   "end": 91,
+   "sig": "class TestHttpAgainstStub",
+   "doc": "Эндпоинт /ai/expand через API с подменённым клиентом."
+  },
+  {
+   "name": "test_expand_endpoint",
+   "kind": "method",
+   "line": 58,
+   "end": 69,
+   "sig": "def test_expand_endpoint(self, client, manager, sample_repo, monkeypatch)",
+   "doc": ""
+  },
+  {
+   "name": "test_expand_ai_error",
+   "kind": "method",
+   "line": 71,
+   "end": 85,
+   "sig": "def test_expand_ai_error(self, client, manager, sample_repo, monkeypatch)",
+   "doc": ""
+  },
+  {
+   "name": "boom",
+   "kind": "method",
+   "line": 75,
+   "end": 76,
+   "sig": "def boom(semantic, existing, **kw)",
+   "doc": ""
+  },
+  {
+   "name": "test_expand_requires_semantic",
+   "kind": "method",
+   "line": 87,
+   "end": 91,
+   "sig": "def test_expand_requires_semantic(self, client, manager, sample_repo)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "json",
+  "pytest",
+  "app.ai"
+ ],
+ "links": [],
+ "imports": [
+  "app/ai.py"
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "path": "tests/test_codebase.py",
+ "lang": "python",
+ "hash": "d23c0cd5ffa5105b281f4c41895afb6c733cd62a",
+ "size": 12472,
+ "tokens_est": 3118,
+ "symbols": [
+  {
+   "name": "KW",
+   "kind": "const",
+   "line": 10,
+   "end": 10,
+   "sig": "KW = KeywordSet.parse('reactor, personnel, dosimetry')",
+   "doc": ""
+  },
+  {
+   "name": "snapshot",
+   "kind": "function",
+   "line": 13,
+   "end": 15,
+   "sig": "def snapshot(root)",
+   "doc": ""
+  },
+  {
+   "name": "test_scan_finds_replacements",
+   "kind": "function",
+   "line": 18,
+   "end": 26,
+   "sig": "def test_scan_finds_replacements(sample_repo)",
+   "doc": ""
+  },
+  {
+   "name": "test_cross_language_consistency",
+   "kind": "function",
+   "line": 29,
+   "end": 38,
+   "sig": "def test_cross_language_consistency(sample_repo)",
+   "doc": "Эндпоинт /api/v1/reactor-units заменяется одинаково в Python и JS."
+  },
+  {
+   "name": "test_apply_removes_keywords",
+   "kind": "function",
+   "line": 41,
+   "end": 68,
+   "sig": "def test_apply_removes_keywords(sample_repo, manager)",
+   "doc": ""
+  },
+  {
+   "name": "test_restore_returns_originals",
+   "kind": "function",
+   "line": 71,
+   "end": 86,
+   "sig": "def test_restore_returns_originals(sample_repo, manager)",
+   "doc": ""
+  },
+  {
+   "name": "test_apply_deduplicates_identical_fragments",
+   "kind": "function",
+   "line": 89,
+   "end": 111,
+   "sig": "def test_apply_deduplicates_identical_fragments(tmp_path, manager)",
+   "doc": "Одинаковые значения в файле — одна запись журнала со счётчиком,"
+  },
+  {
+   "name": "test_selective_restore_covers_linked_occurrences",
+   "kind": "function",
+   "line": 114,
+   "end": 134,
+   "sig": "def test_selective_restore_covers_linked_occurrences(tmp_path, manager)",
+   "doc": "Выборочная отмена одной записи восстанавливает все связанные"
+  },
+  {
+   "name": "test_restore_all_preserves_contour_edits",
+   "kind": "function",
+   "line": 137,
+   "end": 162,
+   "sig": "def test_restore_all_preserves_contour_edits(tmp_path, manager)",
+   "doc": "Восстановление не перезаписывает файлы из бэкапов: правки,"
+  },
+  {
+   "name": "test_gitignore_respected",
+   "kind": "function",
+   "line": 165,
+   "end": 172,
+   "sig": "def test_gitignore_respected(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_apply_idempotent_offsets",
+   "kind": "function",
+   "line": 175,
+   "end": 181,
+   "sig": "def test_apply_idempotent_offsets(sample_repo)",
+   "doc": ""
+  },
+  {
+   "name": "CYR_SRC",
+   "kind": "const",
+   "line": 186,
+   "end": 186,
+   "sig": "CYR_SRC = '\"\"\"Модуль учёта реакторных блоков.\\n\\nДемонстрация: реактор",
+   "doc": ""
+  },
+  {
+   "name": "_applied",
+   "kind": "function",
+   "line": 198,
+   "end": 202,
+   "sig": "def _applied(root, scan, path)",
+   "doc": "Текст файла после применения плана — офсеты плана построены по тексту с «\\n»."
+  },
+  {
+   "name": "test_nested_fragments_in_code_strings_comments",
+   "kind": "function",
+   "line": 205,
+   "end": 217,
+   "sig": "def test_nested_fragments_in_code_strings_comments(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_phrase_masked_inside_comment",
+   "kind": "function",
+   "line": 220,
+   "end": 226,
+   "sig": "def test_phrase_masked_inside_comment(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_cyrillic_code_strings_comments",
+   "kind": "function",
+   "line": 229,
+   "end": 239,
+   "sig": "def test_cyrillic_code_strings_comments(tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "test_cyrillic_docstring_removed_exactly",
+   "kind": "function",
+   "line": 242,
+   "end": 257,
+   "sig": "def test_cyrillic_docstring_removed_exactly(tmp_path)",
+   "doc": "col_offset в ast — байты UTF-8: с кириллицей границы докстринга должны"
+  },
+  {
+   "name": "test_apply_keeps_encoding_and_line_endings",
+   "kind": "function",
+   "line": 260,
+   "end": 280,
+   "sig": "def test_apply_keeps_encoding_and_line_endings(tmp_path, fake_storage)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "re",
+  "app.engine.codebase",
+  "app.engine.keywords",
+  "app.engine.namer"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/codebase.py",
+  "app/engine/keywords.py",
+  "app/engine/namer.py"
+ ]
+}
