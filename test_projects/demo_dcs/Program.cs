@@ -6,7 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<D30OpsService>();
 var app = builder.Build();
 
-// АРМ оператора: мнемосхема реакторного блока и сигналы АЗ/РЗ
+// АРМ оператора: схема заказов и статусы доставки
 app.MapGet("/dcs/d2-units/{d31Id:int}/overview", async (int d31Id, D30OpsService ops) =>
 {
     var overview = await ops.GetD32OverviewAsync(d31Id);
@@ -19,11 +19,11 @@ app.MapGet("/dcs/d2-units/{d31Id:int}/protection", async (int d31Id, D30OpsServi
     return Results.Ok(protection);
 });
 
-app.MapPost("/dcs/d2-units/{d31Id:int}/scram", async (int d31Id, D30OpsService ops) =>
+app.MapPost("/dcs/d2-units/{d31Id:int}/cancel", async (int d31Id, D30OpsService ops) =>
 {
-    // АЗ — аварийная защита: перевод стержней в нижнее положение
-    var result = await ops.TriggerEmergencyProtectionAsync(d31Id);
-    return Results.Ok(new { status = "scram executed", d8_id = d31Id, rods = result });
+    // срочная отмена: пометить заказ возвращённым
+    var result = await ops.CancelOrderAsync(d31Id);
+    return Results.Ok(new { status = "order cancelled", d8_id = d31Id, rods = result });
 });
 
 app.Run();

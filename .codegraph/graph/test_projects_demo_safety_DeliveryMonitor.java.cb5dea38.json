@@ -1,0 +1,52 @@
+{
+ "path": "test_projects/demo_safety/DeliveryMonitor.java",
+ "lang": "java",
+ "hash": "d73148ce71d63b3654e27c8ebea402b7b3cec6ff",
+ "size": 1919,
+ "tokens_est": 480,
+ "symbols": [
+  {
+   "name": "BonusRecord",
+   "kind": "function",
+   "line": 19,
+   "end": 19,
+   "sig": "BonusRecord(int personnelId, double bonusRub, LocalDate measurementDate,)",
+   "doc": "this.personnelId = personnelId;"
+  },
+  {
+   "name": "addBonusRecord",
+   "kind": "function",
+   "line": 29,
+   "end": 29,
+   "sig": "addBonusRecord(BonusRecord record)",
+   "doc": "bonusRecords.add(record);"
+  },
+  {
+   "name": "getAnnualPersonnelBonus",
+   "kind": "function",
+   "line": 34,
+   "end": 34,
+   "sig": "getAnnualPersonnelBonus(int personnelId, int year)",
+   "doc": "return bonusRecords.stream()"
+  },
+  {
+   "name": "isPersonnelBonusExceeded",
+   "kind": "function",
+   "line": 42,
+   "end": 42,
+   "sig": "isPersonnelBonusExceeded(int personnelId, int year, double bonusLimitRub)",
+   "doc": "return getAnnualPersonnelBonus(personnelId, year) > bonusLimitRub;"
+  },
+  {
+   "name": "main",
+   "kind": "function",
+   "line": 46,
+   "end": 46,
+   "sig": "main(String[] args)",
+   "doc": "D44Monitor monitor = new D44Monitor();"
+  }
+ ],
+ "imports_raw": [],
+ "links": [],
+ "imports": []
+}

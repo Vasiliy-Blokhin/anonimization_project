@@ -1,9 +1,9 @@
 {
  "path": "test_projects/demo_frontend/src/render.js",
  "lang": "js",
- "hash": "f44cdd9aacb22892a8b83c8622edafacd312062c",
- "size": 1538,
- "tokens_est": 385,
+ "hash": "3812c7242840c5786ba8f9918fdceb76133088ef",
+ "size": 1498,
+ "tokens_est": 375,
  "symbols": [
   {
    "name": "renderD40Units",

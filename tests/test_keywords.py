@@ -51,10 +51,10 @@ def test_nested_fragment_inside_longer_word():
 
 
 def test_longest_term_wins():
-    kw = KeywordSet.parse("react, reactor, reactor core")
-    assert kw.find_hits("reactor core") == [(0, 12)]
-    assert kw.find_hits("reactorcore") == [(0, 11)]
-    assert kw.find_hits("react") == [(0, 5)]
+    kw = KeywordSet.parse("order, order unit, orders")
+    assert kw.find_hits("order unit") == [(0, 10)]
+    assert kw.find_hits("orderunit") == [(0, 9)]
+    assert kw.find_hits("order") == [(0, 5)]
 
 
 def test_several_hits_in_one_word():
@@ -68,10 +68,10 @@ def test_short_word_only_whole():
 
 
 def test_cyrillic_case_insensitive_and_nested():
-    kw = KeywordSet.parse("Реактор")
-    assert kw.find_hits("РЕАКТОР реакторного") == [(0, 7), (8, 15)]
-    assert kw.find_hits("заказчик") == []
-    assert kw.match_substring("РеакторногоОтдела") == "реактор"
+    kw = KeywordSet.parse("Заказ")
+    assert kw.find_hits("ЗАКАЗ заказного") == [(0, 5), (6, 11)]
+    assert kw.find_hits("поставщик") == []
+    assert kw.match_substring("ЗаказногоОтдела") == "заказ"
 
 
 def test_inner_separators_are_interchangeable():

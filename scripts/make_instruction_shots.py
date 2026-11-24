@@ -10,8 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-OUT = WEB / "static"
-OUT.mkdir(exist_ok=True)
+OUT = WEB
 FONTS = Path(r"D:\KimiData\daimon-share\daimon\runtime\python\.venv\Lib\site-packages\matplotlib\mpl-data\fonts\ttf")
 
 BG = "#0d111a"
@@ -142,13 +141,13 @@ def shot_search() -> None:
     d.text((44, top + 298), "Ключевые слова (через запятую или с новой строки):",
            font=F_SMALL, fill=MUTED)
     d.rounded_rectangle([44, top + 318, 544, top + 386], 8, fill="#0f1420", outline=BORDER)
-    for i, ln in enumerate(["реактор, персонал, дозиметрия, ВВЭР-1000,", "тепловыделение, СУЗ, ТВС, реакторный зал"]):
+    for i, ln in enumerate(["заказ, отгрузка, персонал, оплата,", "SKU-101, НДС, скидка, пункт выдачи"]):
         d.text((54, top + 326 + i * 20), ln, font=F_MONO_SM, fill=TEXT)
     d.text((44, top + 400), "Смысловое описание предметной области:", font=F_SMALL, fill=MUTED)
     d.rounded_rectangle([44, top + 420, 544, top + 500], 8, fill="#0f1420", outline=BORDER)
-    for i, ln in enumerate(["Эксплуатация АЭС: реакторные блоки ВВЭР-1000, учёт",
-                            "персонала и дозиметрический контроль. Нужно скрыть",
-                            "привязку к станции и подрядчику."]):
+    for i, ln in enumerate(["Склад интернет-магазина: заказы, отгрузки и",
+                            "расчёты с клиентами. Нужно скрыть",
+                            "привязку к компании и подрядчику."]):
         d.text((54, top + 428 + i * 20), ln, font=F_SMALL, fill=TEXT)
     button(d, 44, top + 514, "Расширить список через ИИ", primary=True)
     d.text((320, top + 522), "добавлено терминов: 7", font=F_OK, fill=OK)
@@ -174,7 +173,7 @@ def shot_search() -> None:
     y = field(d, 608, y, 240, "Хост", "localhost") + 10
     x2 = 868
     field(d, x2, top + 360, 240, "Порт", "5432")
-    y = field(d, 608, y, 500, "База данных", "npp_demo") + 10
+    y = field(d, 608, y, 500, "База данных", "shop_demo") + 10
     y = field(d, 608, y, 240, "Пользователь", "postgres") + 12
     field(d, x2, y - 56, 240, "Пароль", "••••••••")
     button(d, 608, y + 6, "Проверить")
@@ -196,7 +195,7 @@ def shot_code() -> None:
     card(d, 24, top, 1104, 86)
     d.text((44, top + 14), "Итерация (имя для журнала):", font=F_SMALL, fill=MUTED)
     d.rounded_rectangle([44, top + 34, 424, top + 64], 8, fill="#0f1420", outline=BORDER)
-    d.text((54, top + 41), "Первая выгрузка, ВВЭР", font=F_MONO_SM, fill=TEXT)
+    d.text((54, top + 41), "Первая выгрузка, заказы", font=F_MONO_SM, fill=TEXT)
     button(d, 450, top + 32, "Сканировать", primary=True)
     button(d, 590, top + 32, "Применить замены")
     button(d, 760, top + 32, "Восстановить оригиналы")
@@ -205,19 +204,19 @@ def shot_code() -> None:
 
     rows = [
         ("demo_backend/app/main.py", "14 замен", [
-            ("идентификатор", "get_reactor_units", "fnc_2"),
-            ("эндпоинт", '"/api/v1/reactor-units"', '"/api/v1/ent_2"'),
-            ("SQL-строка", "FROM reactor_core.reactor_units", "FROM sch_1.tbl_1"),
-            ("идентификатор", "get_personnel_dosimetry", "fnc_5"),
+            ("идентификатор", "get_order_units", "fnc_2"),
+            ("эндпоинт", '"/api/v1/order-units"', '"/api/v1/ent_2"'),
+            ("SQL-строка", "FROM order_core.order_units", "FROM sch_1.tbl_1"),
+            ("идентификатор", "get_personnel_bonus", "fnc_5"),
         ]),
         ("demo_frontend/src/api.js", "7 замен", [
-            ("идентификатор", "getReactorTelemetry", "val_3"),
-            ("идентификатор", "fetchPersonnelDosimetry", "val_6"),
-            ("строка", "Failed to fetch reactor telemetry", "см. маску строки"),
+            ("идентификатор", "getDeliveryStatus", "val_3"),
+            ("идентификатор", "fetchPersonnelBonus", "val_6"),
+            ("строка", "Failed to fetch delivery status", "см. маску строки"),
         ]),
-        ("demo_dcs/ReactorOpsService.cs", "11 замен", [
-            ("идентификатор", "TriggerEmergencyProtectionAsync", "fnc_8"),
-            ("комментарий", "// АЗ — аварийная защита…", "(удалён)"),
+        ("demo_dcs/OrderOpsService.cs", "11 замен", [
+            ("идентификатор", "CancelOrderAsync", "fnc_8"),
+            ("комментарий", "// VIP — ключевые клиенты…", "(удалён)"),
         ]),
     ]
     y = top + 126
@@ -244,7 +243,7 @@ def shot_db() -> None:
     card(d, 24, top, 1104, 86)
     d.text((44, top + 14), "Итерация:", font=F_SMALL, fill=MUTED)
     d.rounded_rectangle([44, top + 34, 364, top + 64], 8, fill="#0f1420", outline=BORDER)
-    d.text((54, top + 41), "Переименование схем АЭС", font=F_MONO_SM, fill=TEXT)
+    d.text((54, top + 41), "Переименование схем БД", font=F_MONO_SM, fill=TEXT)
     button(d, 390, top + 32, "Сканировать", primary=True)
     button(d, 530, top + 32, "Применить замены")
     button(d, 700, top + 32, "Восстановить оригиналы")
@@ -265,16 +264,16 @@ def shot_db() -> None:
         d.text((hx[i], top + 226), htxt, font=F_H, fill=MUTED)
     d.line([44, top + 252, 1108, top + 252], fill=BORDER)
     rows = [
-        ("схема", "reactor_core", "sch_1"),
-        ("схема", "radiation_control", "sch_2"),
-        ("схема", "npp_personnel", "sch_3"),
-        ("таблица", "reactor_core.reactor_units", "sch_1.tbl_1"),
-        ("поле", "reactor_units.thermal_power_mwt", "tbl_1.fld_2_val"),
-        ("индекс", "idx_reactor_name", "idx_3"),
-        ("ограничение", "fk_dosimetry_personnel", "cst_6"),
-        ("представление", "reactor_core.v_reactor_summary", "sch_1.vw_1"),
-        ("триггер", "trg_dosimetry_audit", "trg_2_ts"),
-        ("функция", "npp_personnel.f_personnel_dose", "sch_3.fnc_1_val"),
+        ("схема", "order_core", "sch_1"),
+        ("схема", "delivery_control", "sch_2"),
+        ("схема", "shop_personnel", "sch_3"),
+        ("таблица", "order_core.order_units", "sch_1.tbl_1"),
+        ("поле", "order_units.order_amount", "tbl_1.fld_2_val"),
+        ("индекс", "idx_order_name", "idx_3"),
+        ("ограничение", "fk_delivery_personnel", "cst_6"),
+        ("представление", "order_core.v_order_summary", "sch_1.vw_1"),
+        ("триггер", "trg_delivery_audit", "trg_2_ts"),
+        ("функция", "shop_personnel.f_personnel_bonus", "sch_3.fnc_1_val"),
     ]
     y = top + 264
     for kind, old, new in rows:
@@ -291,8 +290,8 @@ def shot_journal() -> None:
     img, d, top = base("Журнал", h=720)
     # итерация 1 (раскрыта)
     card(d, 24, top, 1104, 300)
-    d.text((44, top + 14), "Первая выгрузка, ВВЭР", font=F_H, fill=TEXT)
-    d.text((44 + d.textlength("Первая выгрузка, ВВЭР", font=F_H) + 16, top + 16),
+    d.text((44, top + 14), "Первая выгрузка, заказы", font=F_H, fill=TEXT)
+    d.text((44 + d.textlength("Первая выгрузка, заказы", font=F_H) + 16, top + 16),
            "19.11.2026, 14:32 · код: 24 записи · БД: 37 записей", font=F_SMALL, fill=MUTED)
     button(d, 940, top + 10, "Удалить итерацию")
     d.text((1078, top + 16), "▴", font=F_H, fill=MUTED)
@@ -302,10 +301,10 @@ def shot_journal() -> None:
         d.text((hx[i], top + 52), htxt, font=F_SMALL, fill=MUTED)
     d.line([44, top + 74, 1108, top + 74], fill=BORDER)
     rows = [
-        ("app/main.py", "get_reactor_units", "fnc_2", "применено"),
-        ("app/main.py", "FROM reactor_core.reactor_units", "FROM sch_1.tbl_1", "применено"),
-        ("api.js", "getReactorTelemetry", "val_3", "отменено"),
-        ("tbl reactor_units", "thermal_power_mwt", "fld_2_val", "применено"),
+        ("app/main.py", "get_order_units", "fnc_2", "применено"),
+        ("app/main.py", "FROM order_core.order_units", "FROM sch_1.tbl_1", "применено"),
+        ("api.js", "getDeliveryStatus", "val_3", "отменено"),
+        ("tbl order_units", "order_amount", "fld_2_val", "применено"),
     ]
     y = top + 86
     for obj, old, new, status in rows:
@@ -335,7 +334,7 @@ def shot_projects() -> None:
     img, d, top = base("Проекты", h=640)
     card(d, 24, top, 540, 200, "Новый проект")
     y = top + 44
-    y = field(d, 44, y, 480, "Название", "АЭС Демо", mono=False) + 10
+    y = field(d, 44, y, 480, "Название", "Магазин Демо", mono=False) + 10
     y = field(d, 44, y, 480, "Корневая папка с репозиториями", "D:/demo-target", mono=False) + 12
     button(d, 44, y, "Создать проект", primary=True)
     d.text((44, y + 44), "Для проекта автоматически создаётся своя база", font=F_SMALL, fill=MUTED)
@@ -343,8 +342,8 @@ def shot_projects() -> None:
 
     card(d, 24, top + 216, 540, 210, "Проекты")
     for i, (name, meta) in enumerate([
-        ("АЭС Демо", "5 репозиториев · обезличен 19.11.2026"),
-        ("Турбинный цех — пилот", "2 репозитория · сканирование без применения"),
+        ("Магазин Демо", "5 репозиториев · обезличен 19.11.2026"),
+        ("Склад №2 — пилот", "2 репозитория · сканирование без применения"),
     ]):
         ry = top + 258 + i * 78
         d.rounded_rectangle([44, ry, 544, ry + 64], 8, fill="#0f1420", outline=BORDER)
@@ -363,8 +362,8 @@ def shot_projects() -> None:
            font=F_SMALL, fill=MUTED)
 
     card(d, 588, top + 266, 540, 160, "Подсказка")
-    for i, ln in enumerate(["Тестовые репозитории с тематикой «Атомная",
-                            "энергетика» можно развернуть командой:",
+    for i, ln in enumerate(["Демонстрационные тестовые репозитории",
+                            "можно развернуть командой:",
                             "python scripts/make_test_repos.py --target",
                             "D:/demo-target"]):
         d.text((608, top + 306 + i * 24), ln,

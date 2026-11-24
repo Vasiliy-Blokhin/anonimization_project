@@ -1,16 +1,16 @@
 {
  "path": "tests/test_codebase.py",
  "lang": "python",
- "hash": "d23c0cd5ffa5105b281f4c41895afb6c733cd62a",
- "size": 12472,
- "tokens_est": 3118,
+ "hash": "15cf4de627b525da7f8713cf34b5abceeea0f5e0",
+ "size": 12410,
+ "tokens_est": 3103,
  "symbols": [
   {
    "name": "KW",
    "kind": "const",
    "line": 10,
    "end": 10,
-   "sig": "KW = KeywordSet.parse('reactor, personnel, dosimetry')",
+   "sig": "KW = KeywordSet.parse('order, personnel, bonus')",
    "doc": ""
   },
   {
@@ -35,7 +35,7 @@
    "line": 29,
    "end": 38,
    "sig": "def test_cross_language_consistency(sample_repo)",
-   "doc": "Эндпоинт /api/v1/reactor-units заменяется одинаково в Python и JS."
+   "doc": "Одинаковые фрагменты заменяются одинаково в Python и JS."
   },
   {
    "name": "test_apply_removes_keywords",
@@ -98,7 +98,7 @@
    "kind": "const",
    "line": 186,
    "end": 186,
-   "sig": "CYR_SRC = '\"\"\"Модуль учёта реакторных блоков.\\n\\nДемонстрация: реактор",
+   "sig": "CYR_SRC = '\"\"\"Модуль учёта клиентских заказов.\\n\\nДемонстрация: заказы",
    "doc": ""
   },
   {

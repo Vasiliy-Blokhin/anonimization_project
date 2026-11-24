@@ -13,9 +13,9 @@ def test_utf8_plain():
 
 
 def test_utf8_bom_and_crlf_restored_on_write():
-    data = codecs.BOM_UTF8 + "реактор = 1\r\n".encode("utf-8")
+    data = codecs.BOM_UTF8 + "заказ = 1\r\n".encode("utf-8")
     text, source = decode(data)
-    assert text == "реактор = 1\n"
+    assert text == "заказ = 1\n"
     assert source == TextSource("utf-8", codecs.BOM_UTF8, "\r\n")
     assert encode(text, source) == data
 
@@ -27,10 +27,10 @@ def test_crlf_preserved():
 
 
 def test_cp1251_detected_and_kept():
-    data = "// Реактор\r\n".encode("cp1251")
+    data = "// Заказ\r\n".encode("cp1251")
     text, source = decode(data)
-    assert text == "// Реактор\n" and source.encoding == "cp1251"
-    assert encode(text.replace("Реактор", "Блок"), source) == "// Блок\r\n".encode("cp1251")
+    assert text == "// Заказ\n" and source.encoding == "cp1251"
+    assert encode(text.replace("Заказ", "Блок"), source) == "// Блок\r\n".encode("cp1251")
 
 
 def test_utf16_bom_roundtrip():

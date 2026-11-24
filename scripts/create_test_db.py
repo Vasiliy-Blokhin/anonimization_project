@@ -1,6 +1,6 @@
 """Создание тестовой БД PostgreSQL для проверки сервиса.
 
-Создаёт базу ``anonym_test`` со схемой ``billing``: таблицы с «чувствительными»
+Создаёт базу ``anonym_test`` с демо-схемами: таблицы с «чувствительными»
 именами, представление, функцию, триггер, последовательность, индексы и тестовые
 данные. Идемпотентно: пересоздаёт базу при повторном запуске.
 
@@ -20,17 +20,17 @@ SCHEMA_SQL = (Path(__file__).parent.parent / "test_projects" / "demo_backend" / 
     encoding="utf-8")
 
 TRIGGER_SQL = """
-CREATE OR REPLACE FUNCTION reactor_core.log_assembly_change()
+CREATE OR REPLACE FUNCTION order_core.log_item_change()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    RAISE NOTICE 'fuel assembly row changed';
+    RAISE NOTICE 'order item row changed';
     RETURN NEW;
 END;
 $$;
 
-CREATE TRIGGER trg_assembly_burnup_update
-    BEFORE UPDATE ON reactor_core.fuel_assemblies
-    FOR EACH ROW EXECUTE FUNCTION reactor_core.log_assembly_change();
+CREATE TRIGGER trg_item_bonus_update
+    BEFORE UPDATE ON order_core.order_items
+    FOR EACH ROW EXECUTE FUNCTION order_core.log_item_change();
 """
 
 
@@ -79,14 +79,14 @@ def main() -> int:
     with conn.cursor() as cur:
         cur.execute(SCHEMA_SQL)
         cur.execute(TRIGGER_SQL)
-        cur.execute("SELECT count(*) FROM reactor_core.reactor_units")
-        reactors = cur.fetchone()[0]
-        cur.execute("SELECT count(*) FROM npp_personnel.plant_employees")
+        cur.execute("SELECT count(*) FROM order_core.order_units")
+        orders = cur.fetchone()[0]
+        cur.execute("SELECT count(*) FROM shop_personnel.shop_employees")
         employees = cur.fetchone()[0]
     conn.close()
-    print(f"Готово: база {args.dbname}, схем: reactor_core, radiation_control, npp_personnel")
-    print(f"Строк: reactor_units={reactors}, plant_employees={employees}")
-    print("Проверка представления: SELECT * FROM reactor_core.v_reactor_load;")
+    print(f"Готово: база {args.dbname}, схем: order_core, delivery_control, shop_personnel")
+    print(f"Строк: order_units={orders}, shop_employees={employees}")
+    print("Проверка представления: SELECT * FROM order_core.v_order_load;")
     return 0
 
 

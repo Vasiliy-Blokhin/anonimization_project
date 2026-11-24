@@ -133,23 +133,23 @@ def test_manual_edits_flow(client, tmp_path):
 
 
 def test_code_flow_cyrillic(client, tmp_path):
-    original = 'реактор_блока = "Реакторные"\n# реакторного\n'
-    (tmp_path / "Реактор.py").write_text(original, encoding="utf-8")
+    original = 'заказ_клиента = "Заказные"\n# заказного\n'
+    (tmp_path / "Заказ.py").write_text(original, encoding="utf-8")
     p = _create_project(client, tmp_path, name="API-кириллица")
     slug = p["slug"]
 
-    res = client.post(f"/api/projects/{slug}/code/scan", json={"keywords": "реактор"})
+    res = client.post(f"/api/projects/{slug}/code/scan", json={"keywords": "заказ"})
     assert res.status_code == 200, res.text
     scan = res.json()
-    assert scan["total_replacements"] == 3 and scan["files"][0]["path"] == "Реактор.py"
+    assert scan["total_replacements"] == 3 and scan["files"][0]["path"] == "Заказ.py"
 
     res = client.post(f"/api/projects/{slug}/code/apply", json={"keywords": scan["plan_id"]})
     assert res.status_code == 200 and not res.json()["errors"], res.text
-    assert "еактор" not in (tmp_path / "Реактор.py").read_text("utf-8").lower()
+    assert "еактор" not in (tmp_path / "Заказ.py").read_text("utf-8").lower()
 
     res = client.post(f"/api/projects/{slug}/code/restore")
     assert res.status_code == 200 and not res.json()["errors"]
-    assert (tmp_path / "Реактор.py").read_text("utf-8") == original
+    assert (tmp_path / "Заказ.py").read_text("utf-8") == original
 
 
 def test_unknown_project(client):
@@ -187,3 +187,33 @@ def test_settings_roundtrip(client, monkeypatch, tmp_path):
     assert s["storage_pg"]["host"] == _PG_HOST
     assert s["storage_pg"]["port"] == _PG_PORT
     assert s["storage_pg"]["password"] == "***"
+
+
+def test_discrepancy_report_docx(client, sample_repo):
+    """Отчёт о расхождениях: docx из двух частей (код и БД) с итерациями."""
+    import io
+
+    from docx import Document
+
+    p = _create_project(client, sample_repo, name="Отчёт-тест")
+    slug = p["slug"]
+
+    res = client.post(f"/api/projects/{slug}/code/scan", json={"keywords": KEYWORDS})
+    assert res.status_code == 200, res.text
+    plan_id = res.json()["plan_id"]
+    res = client.post(f"/api/projects/{slug}/code/apply", json={"keywords": plan_id})
+    assert res.status_code == 200, res.text
+
+    res = client.get(f"/api/projects/{slug}/report")
+    assert res.status_code == 200, res.text
+    assert res.headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    assert res.content[:2] == b"PK"  # docx — zip-архив
+
+    text = "\n".join(par.text for par in Document(io.BytesIO(res.content)).paragraphs)
+    assert "Отчёт о расхождениях" in text
+    assert "Часть 1. Кодовая база" in text
+    assert "Часть 2. База данных" in text
+    assert "Наименование проекта: Отчёт-тест" in text
+    assert "Итерация №" in text
+    assert "Итераций нет." in text  # в части про БД итераций не было

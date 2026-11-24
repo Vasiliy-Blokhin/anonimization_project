@@ -1,9 +1,9 @@
 {
  "path": "scripts/make_instruction_shots.py",
  "lang": "python",
- "hash": "7931cf4f201ef0e1d1113176c9083ec46fc87d07",
- "size": 17621,
- "tokens_est": 4406,
+ "hash": "a3d659887e3a797c47f398bb907aa333c6db362f",
+ "size": 17472,
+ "tokens_est": 4368,
  "symbols": [
   {
    "name": "WEB",
@@ -18,278 +18,278 @@
    "kind": "const",
    "line": 13,
    "end": 13,
-   "sig": "OUT = WEB / 'static'",
+   "sig": "OUT = WEB",
    "doc": ""
   },
   {
    "name": "FONTS",
    "kind": "const",
-   "line": 15,
-   "end": 15,
+   "line": 14,
+   "end": 14,
    "sig": "FONTS = Path('D:\\\\KimiData\\\\daimon-share\\\\daimon\\\\runtime\\\\python\\\\.",
    "doc": ""
   },
   {
    "name": "BG",
    "kind": "const",
-   "line": 17,
-   "end": 17,
+   "line": 16,
+   "end": 16,
    "sig": "BG = '#0d111a'",
    "doc": ""
   },
   {
    "name": "PANEL",
    "kind": "const",
-   "line": 18,
-   "end": 18,
+   "line": 17,
+   "end": 17,
    "sig": "PANEL = '#131826'",
    "doc": ""
   },
   {
    "name": "CARD",
    "kind": "const",
-   "line": 19,
-   "end": 19,
+   "line": 18,
+   "end": 18,
    "sig": "CARD = '#1a2133'",
    "doc": ""
   },
   {
    "name": "CARD_LIGHT",
    "kind": "const",
-   "line": 20,
-   "end": 20,
+   "line": 19,
+   "end": 19,
    "sig": "CARD_LIGHT = '#232c44'",
    "doc": ""
   },
   {
    "name": "BORDER",
    "kind": "const",
-   "line": 21,
-   "end": 21,
+   "line": 20,
+   "end": 20,
    "sig": "BORDER = '#2a3350'",
    "doc": ""
   },
   {
    "name": "ACCENT",
    "kind": "const",
-   "line": 22,
-   "end": 22,
+   "line": 21,
+   "end": 21,
    "sig": "ACCENT = '#5e8dff'",
    "doc": ""
   },
   {
    "name": "TEXT",
    "kind": "const",
-   "line": 23,
-   "end": 23,
+   "line": 22,
+   "end": 22,
    "sig": "TEXT = '#e8ecf4'",
    "doc": ""
   },
   {
    "name": "MUTED",
    "kind": "const",
-   "line": 24,
-   "end": 24,
+   "line": 23,
+   "end": 23,
    "sig": "MUTED = '#9aa4b8'",
    "doc": ""
   },
   {
    "name": "OK",
    "kind": "const",
-   "line": 25,
-   "end": 25,
+   "line": 24,
+   "end": 24,
    "sig": "OK = '#3ecf8e'",
    "doc": ""
   },
   {
    "name": "WARN",
    "kind": "const",
-   "line": 26,
-   "end": 26,
+   "line": 25,
+   "end": 25,
    "sig": "WARN = '#e0b34d'",
    "doc": ""
   },
   {
    "name": "DIM",
    "kind": "const",
-   "line": 27,
-   "end": 27,
+   "line": 26,
+   "end": 26,
    "sig": "DIM = '#39415c'",
    "doc": ""
   },
   {
    "name": "font",
    "kind": "function",
-   "line": 30,
-   "end": 31,
+   "line": 29,
+   "end": 30,
    "sig": "def font(name, size)",
    "doc": ""
   },
   {
    "name": "F_TITLE",
    "kind": "const",
-   "line": 34,
-   "end": 34,
+   "line": 33,
+   "end": 33,
    "sig": "F_TITLE = font('DejaVuSans-Bold.ttf', 20)",
    "doc": ""
   },
   {
    "name": "F_TAB",
    "kind": "const",
-   "line": 35,
-   "end": 35,
+   "line": 34,
+   "end": 34,
    "sig": "F_TAB = font('DejaVuSans.ttf', 14)",
    "doc": ""
   },
   {
    "name": "F_H",
    "kind": "const",
-   "line": 36,
-   "end": 36,
+   "line": 35,
+   "end": 35,
    "sig": "F_H = font('DejaVuSans-Bold.ttf', 15)",
    "doc": ""
   },
   {
    "name": "F",
    "kind": "const",
-   "line": 37,
-   "end": 37,
+   "line": 36,
+   "end": 36,
    "sig": "F = font('DejaVuSans.ttf', 13)",
    "doc": ""
   },
   {
    "name": "F_SMALL",
    "kind": "const",
-   "line": 38,
-   "end": 38,
+   "line": 37,
+   "end": 37,
    "sig": "F_SMALL = font('DejaVuSans.ttf', 11)",
    "doc": ""
   },
   {
    "name": "F_MONO",
    "kind": "const",
-   "line": 39,
-   "end": 39,
+   "line": 38,
+   "end": 38,
    "sig": "F_MONO = font('DejaVuSansMono.ttf', 12)",
    "doc": ""
   },
   {
    "name": "F_MONO_SM",
    "kind": "const",
-   "line": 40,
-   "end": 40,
+   "line": 39,
+   "end": 39,
    "sig": "F_MONO_SM = font('DejaVuSansMono.ttf', 11)",
    "doc": ""
   },
   {
    "name": "F_OK",
    "kind": "const",
-   "line": 41,
-   "end": 41,
+   "line": 40,
+   "end": 40,
    "sig": "F_OK = font('DejaVuSans.ttf', 12)",
    "doc": ""
   },
   {
    "name": "TABS",
    "kind": "const",
-   "line": 43,
-   "end": 43,
+   "line": 42,
+   "end": 42,
    "sig": "TABS = ['Параметры поиска', 'Кодовая база', 'База данных', 'Журнал'",
    "doc": ""
   },
   {
    "name": "base",
    "kind": "function",
-   "line": 46,
-   "end": 69,
+   "line": 45,
+   "end": 68,
    "sig": "def base(active, w, h)",
    "doc": ""
   },
   {
    "name": "card",
    "kind": "function",
-   "line": 72,
-   "end": 75,
+   "line": 71,
+   "end": 74,
    "sig": "def card(d, x, y, w, h, title)",
    "doc": ""
   },
   {
    "name": "field",
    "kind": "function",
-   "line": 78,
-   "end": 85,
+   "line": 77,
+   "end": 84,
    "sig": "def field(d, x, y, w, label, value, mono, dim)",
    "doc": ""
   },
   {
    "name": "button",
    "kind": "function",
-   "line": 88,
-   "end": 98,
+   "line": 87,
+   "end": 97,
    "sig": "def button(d, x, y, text, primary, w)",
    "doc": ""
   },
   {
    "name": "checkbox",
    "kind": "function",
-   "line": 101,
-   "end": 107,
+   "line": 100,
+   "end": 106,
    "sig": "def checkbox(d, x, y, label, checked)",
    "doc": ""
   },
   {
    "name": "radio",
    "kind": "function",
-   "line": 110,
-   "end": 121,
+   "line": 109,
+   "end": 120,
    "sig": "def radio(d, x, y, label, desc, state)",
    "doc": ""
   },
   {
    "name": "badge",
    "kind": "function",
-   "line": 124,
-   "end": 128,
+   "line": 123,
+   "end": 127,
    "sig": "def badge(d, x, y, text, color)",
    "doc": ""
   },
   {
    "name": "shot_search",
    "kind": "function",
-   "line": 131,
-   "end": 191,
+   "line": 130,
+   "end": 190,
    "sig": "def shot_search()",
    "doc": ""
   },
   {
    "name": "shot_code",
    "kind": "function",
-   "line": 194,
-   "end": 239,
+   "line": 193,
+   "end": 238,
    "sig": "def shot_code()",
    "doc": ""
   },
   {
    "name": "shot_db",
    "kind": "function",
-   "line": 242,
-   "end": 287,
+   "line": 241,
+   "end": 286,
    "sig": "def shot_db()",
    "doc": ""
   },
   {
    "name": "shot_journal",
    "kind": "function",
-   "line": 290,
-   "end": 331,
+   "line": 289,
+   "end": 330,
    "sig": "def shot_journal()",
    "doc": ""
   },
   {
    "name": "shot_projects",
    "kind": "function",
-   "line": 334,
-   "end": 372,
+   "line": 333,
+   "end": 371,
    "sig": "def shot_projects()",
    "doc": ""
   }

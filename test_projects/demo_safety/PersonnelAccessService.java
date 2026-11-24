@@ -1,10 +1,10 @@
-package ru.npp.d43;
+package ru.shop.d43;
 
 import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Учёт допусков персонала в зоны радиационного контроля.
+ * Учёт допусков персонала в зоны склада.
  */
 public class PersonnelAccessService {
 

@@ -1,9 +1,9 @@
 {
  "path": "tests/conftest.py",
  "lang": "python",
- "hash": "098298024b6316f42ff233c326c4033be70a8b20",
- "size": 4030,
- "tokens_est": 1008,
+ "hash": "95e7e6cebfeaa194df4224b4a64f5e89d9be759a",
+ "size": 4024,
+ "tokens_est": 1006,
  "symbols": [
   {
    "name": "PROJECT_ROOT",
@@ -138,7 +138,7 @@
    "kind": "const",
    "line": 127,
    "end": 127,
-   "sig": "KEYWORDS = 'reactor, personnel, dosimetry'",
+   "sig": "KEYWORDS = 'order, personnel, bonus'",
    "doc": ""
   }
  ],

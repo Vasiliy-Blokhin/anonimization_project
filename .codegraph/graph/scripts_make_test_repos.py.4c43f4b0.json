@@ -1,23 +1,23 @@
 {
  "path": "scripts/make_test_repos.py",
  "lang": "python",
- "hash": "618efac5be7bbe4e123d720a398a5bd47ee7fd7a",
- "size": 1282,
- "tokens_est": 321,
+ "hash": "219655367403a68d18541d3ffb950783fc0a6b0f",
+ "size": 1243,
+ "tokens_est": 311,
  "symbols": [
   {
    "name": "SOURCE",
    "kind": "const",
-   "line": 17,
-   "end": 17,
+   "line": 16,
+   "end": 16,
    "sig": "SOURCE = Path(__file__).resolve().parent.parent / 'test_projects'",
    "doc": ""
   },
   {
    "name": "main",
    "kind": "function",
-   "line": 20,
-   "end": 35,
+   "line": 19,
+   "end": 34,
    "sig": "def main()",
    "doc": ""
   }

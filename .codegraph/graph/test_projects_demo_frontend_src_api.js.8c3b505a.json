@@ -1,9 +1,9 @@
 {
  "path": "test_projects/demo_frontend/src/api.js",
  "lang": "js",
- "hash": "2427f4eb4ebb4d3d86169320c1332f9d658f04b2",
- "size": 1099,
- "tokens_est": 275,
+ "hash": "93df18e9bfa7897ad93142eee7e0c0153f14b276",
+ "size": 1083,
+ "tokens_est": 271,
  "symbols": [
   {
    "name": "fetchD37UnitList",
@@ -38,12 +38,12 @@
    "doc": "const res = await fetch(`${API_BASE}/personnel`);"
   },
   {
-   "name": "fetchPersonnelDosimetry",
+   "name": "fetchPersonnelBonus",
    "kind": "function",
    "line": 27,
    "end": 27,
-   "sig": "fetchPersonnelDosimetry(personnelId)",
-   "doc": "const res = await fetch(`${API_BASE}/personnel/${personnelId}/dosimetry`);"
+   "sig": "fetchPersonnelBonus(personnelId)",
+   "doc": "const res = await fetch(`${API_BASE}/personnel/${personnelId}/bonus`);"
   }
  ],
  "imports_raw": [],

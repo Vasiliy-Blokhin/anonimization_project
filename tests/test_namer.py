@@ -90,17 +90,17 @@ def test_segment_mask_case_follows_identifier():
 
 
 def test_split_segments_cyrillic():
-    assert [s[0] for s in split_segments("РеакторБлок")] == ["Реактор", "Блок"]
-    assert [s[0] for s in split_segments("реакторБлоков")] == ["реактор", "Блоков"]
-    assert [s[0] for s in split_segments("РЕАКТОР_БЛОК")] == ["РЕАКТОР", "БЛОК"]
+    assert [s[0] for s in split_segments("ЗаказБлок")] == ["Заказ", "Блок"]
+    assert [s[0] for s in split_segments("заказБлоков")] == ["заказ", "Блоков"]
+    assert [s[0] for s in split_segments("ЗАКАЗ_БЛОК")] == ["ЗАКАЗ", "БЛОК"]
 
 
 def test_segment_mask_cyrillic():
-    kw = KeywordSet.parse("реактор")
+    kw = KeywordSet.parse("заказ")
     n = NeutralNamer()
-    assert n.segment_mask("РеакторБлок", kw) == "D1Блок"
-    assert n.segment_mask("получить_реактор", kw) == "получить_d2"
-    assert n.segment_mask("реакторногосостояние", kw) == "d3ногосостояние"
+    assert n.segment_mask("ЗаказБлок", kw) == "D1Блок"
+    assert n.segment_mask("получить_заказ", kw) == "получить_d2"
+    assert n.segment_mask("заказногосостояние", kw) == "d3ногосостояние"
     assert n.segment_mask("блоков", kw) is None
 
 

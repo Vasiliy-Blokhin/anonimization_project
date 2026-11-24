@@ -1,9 +1,9 @@
 {
  "path": "test_projects/demo_dcs/Program.cs",
  "lang": "cs",
- "hash": "4e2a127803ca6a405a5ccdfe20a3cd51335ecc23",
- "size": 1055,
- "tokens_est": 264,
+ "hash": "39e307e06c297842f048f995b01a23c450cc3e22",
+ "size": 1015,
+ "tokens_est": 254,
  "symbols": [],
  "imports_raw": [],
  "links": [],

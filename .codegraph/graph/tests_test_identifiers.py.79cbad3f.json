@@ -1,9 +1,9 @@
 {
  "path": "tests/test_identifiers.py",
  "lang": "python",
- "hash": "308c72293dcc3a9c801bed89caa01295aade2a6f",
- "size": 2283,
- "tokens_est": 571,
+ "hash": "9510c0ce3bd2d03f956460bf3dc0ffc2e2d7d2db",
+ "size": 2273,
+ "tokens_est": 569,
  "symbols": [
   {
    "name": "test_language_detection",

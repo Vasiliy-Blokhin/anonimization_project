@@ -20,20 +20,20 @@ SCHEMA_SQL = (Path(__file__).resolve().parent.parent / "test_projects"
               / "demo_backend" / "db" / "schema.sql").read_text(encoding="utf-8")
 
 TRIGGER_SQL = """
-CREATE OR REPLACE FUNCTION reactor_core.log_assembly_change()
+CREATE OR REPLACE FUNCTION order_core.log_item_change()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     RETURN NEW;
 END;
 $$;
 
-CREATE TRIGGER trg_assembly_burnup_update
-    BEFORE UPDATE ON reactor_core.fuel_assemblies
-    FOR EACH ROW EXECUTE FUNCTION reactor_core.log_assembly_change();
+CREATE TRIGGER trg_item_bonus_update
+    BEFORE UPDATE ON order_core.order_items
+    FOR EACH ROW EXECUTE FUNCTION order_core.log_item_change();
 """
 
 DB = "anonym_test_pytest"
-KW = KeywordSet.parse("reactor, radiation, dosimeter, assembly, employee")
+KW = KeywordSet.parse("order, delivery, shipment, item, employee, bonus")
 
 
 def _params(dbname: str) -> PgConnectionParams:
@@ -143,7 +143,7 @@ def test_apply_and_restore(pg_engine, manager, tmp_path):
 
     rows_before = _rows_total(pg_engine)
     names_before = _catalog_names(pg_engine)
-    for kw in ("reactor", "radiation", "assembly", "employee", "dosimeter"):
+    for kw in ("order", "delivery", "shipment", "employee", "bonus"):
         assert kw in names_before.lower()
 
     # план
@@ -161,7 +161,7 @@ def test_apply_and_restore(pg_engine, manager, tmp_path):
     assert not result["errors"], result["errors"]
 
     names_after = _catalog_names(pg_engine)
-    for kw in ("reactor", "radiation", "assembly", "employee", "dosimeter"):
+    for kw in ("order", "delivery", "shipment", "employee", "bonus"):
         assert kw not in names_after.lower(), f"{kw} остался в каталоге"
     # данные не тронуты
     assert _rows_total(pg_engine) == rows_before
@@ -175,7 +175,7 @@ def test_apply_and_restore(pg_engine, manager, tmp_path):
     assert not result["errors"], result["errors"]
 
     names_restored = _catalog_names(pg_engine)
-    for kw in ("reactor", "radiation", "assembly", "employee", "dosimeter"):
+    for kw in ("order", "delivery", "shipment", "employee", "bonus"):
         assert kw in names_restored.lower(), f"{kw} не восстановлен"
     # каталог полностью идентичен исходному — ни одного «утёкшего»
     # обезличенного объекта (представления, функции, триггеры)
@@ -185,6 +185,6 @@ def test_apply_and_restore(pg_engine, manager, tmp_path):
     trigger_lines = [l for l in names_restored.splitlines()
                      if l.startswith("triggers:")]
     assert len(trigger_lines) == 1, trigger_lines
-    assert trigger_lines[0].endswith(".trg_assembly_burnup_update"), trigger_lines
+    assert trigger_lines[0].endswith(".trg_item_bonus_update"), trigger_lines
     assert _rows_total(pg_engine) == rows_before
     storage.close()

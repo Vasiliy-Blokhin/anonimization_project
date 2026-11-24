@@ -43,7 +43,7 @@ class TestExpandTerms:
                 "choices": [{"message": {"content":
                     '["абонент", "договор", "customer"]'}}],
             })
-        terms = client.expand_terms("биллинг энергокомпании", ["customer"])
+        terms = client.expand_terms("биллинг оператора связи", ["customer"])
         assert "абонент" in terms and "договор" in terms
         assert "customer" not in terms  # уже есть в списке
 

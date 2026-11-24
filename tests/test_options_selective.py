@@ -118,14 +118,14 @@ def test_search_settings_roundtrip(client, sample_repo):
     res = client.put(f"/api/projects/{slug}/search-settings", json={
         "keywords": KEYWORDS,
         "search_mode": "full",
-        "semantic": "биллинг энергокомпании",
+        "semantic": "биллинг оператора связи",
         "check_comments": True, "check_docstrings": False,
         "remove_comments": True, "remove_docstrings": False,
     })
     assert res.status_code == 200
     cfg = client.get(f"/api/projects/{slug}/config").json()
     assert cfg["search_mode"] == "full"
-    assert cfg["semantic_prompt"] == "биллинг энергокомпании"
+    assert cfg["semantic_prompt"] == "биллинг оператора связи"
     assert cfg["check_docstrings"] is False
     assert cfg["remove_comments"] is True
 
@@ -154,16 +154,16 @@ SCHEMA_SQL = (Path(__file__).resolve().parent.parent / "test_projects"
               / "demo_backend" / "db" / "schema.sql").read_text(encoding="utf-8")
 
 TRIGGER_SQL = """
-CREATE OR REPLACE FUNCTION reactor_core.log_assembly_change()
+CREATE OR REPLACE FUNCTION order_core.log_item_change()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     RETURN NEW;
 END;
 $$;
 
-CREATE TRIGGER trg_assembly_burnup_update
-    BEFORE UPDATE ON reactor_core.fuel_assemblies
-    FOR EACH ROW EXECUTE FUNCTION reactor_core.log_assembly_change();
+CREATE TRIGGER trg_item_bonus_update
+    BEFORE UPDATE ON order_core.order_items
+    FOR EACH ROW EXECUTE FUNCTION order_core.log_item_change();
 """
 
 
@@ -180,7 +180,7 @@ def _params(dbname: str):
 
 @pytest.fixture()
 def pg_selective(manager):
-    """Живая БД атомной тематики без финального restore."""
+    """Живая демо-БД без финального restore."""
     admin = psycopg2.connect(dbname="postgres", connect_timeout=10,
                              host=_params("postgres").host, port=_params("postgres").port,
                              user=_params("postgres").user,
@@ -204,7 +204,7 @@ def pg_selective(manager):
     from app.engine.keywords import KeywordSet
     from app.engine.namer import NeutralNamer
     from app.engine.pgdb import PgEngine
-    engine = PgEngine(_params(DB), KeywordSet.parse("reactor, assembly"), NeutralNamer())
+    engine = PgEngine(_params(DB), KeywordSet.parse("order, item"), NeutralNamer())
     yield engine
     admin = psycopg2.connect(dbname="postgres", connect_timeout=10,
                              host=_params("postgres").host, port=_params("postgres").port,
@@ -233,33 +233,33 @@ def test_db_selective_restore(pg_selective, manager):
     result = engine.apply(storage, sid)
     storage.finish_session(sid, "done" if not result["errors"] else "error", result)
     assert not result["errors"], result["errors"]
-    assert "reactor_units" not in tables()      # переименовано
+    assert "order_units" not in tables()      # переименовано
 
     # выборочная отмена одной таблицы
     changes = storage.list_changes(scope="db", limit=100000)
     tbl = next(c for c in changes if c["kind"] == "table"
-               and c["original"] == "reactor_units")
+               and c["original"] == "order_units")
     res = engine.restore_change(storage, tbl)
     assert res["status"] == "restored"
     storage.set_change_status(tbl["id"], "restored")
-    assert "reactor_units" in tables()
+    assert "order_units" in tables()
 
     # повторное применение той же записи (свежий статус из журнала)
     tbl = storage.get_change(tbl["id"])
     res = engine.restore_change(storage, tbl)
     assert res["status"] == "applied"
     storage.set_change_status(tbl["id"], "applied")
-    assert "reactor_units" not in tables()
+    assert "order_units" not in tables()
 
     # выборочная отмена функции (пересоздание из бэкапа со ссылками на текущие имена)
     changes = storage.list_changes(scope="db", limit=100000)
     fn = next(c for c in changes if c["kind"] == "function"
-              and c["original"] == "get_reactor_power")
+              and c["original"] == "get_order_amount")
     res = engine.restore_change(storage, fn)
     assert res["status"] == "restored"
     with engine.connect() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT sch_1.get_reactor_power(1)")
+            cur.execute("SELECT sch_1.get_order_amount(1)")
             assert cur.fetchone()[0] is not None
 
     # и полное восстановление завершается без ошибок
@@ -267,5 +267,5 @@ def test_db_selective_restore(pg_selective, manager):
     result = engine.restore(storage)
     storage.finish_session(sid, "done" if not result["errors"] else "error", result)
     assert not result["errors"], result["errors"]
-    assert "reactor_units" in tables()
+    assert "order_units" in tables()
     storage.close()

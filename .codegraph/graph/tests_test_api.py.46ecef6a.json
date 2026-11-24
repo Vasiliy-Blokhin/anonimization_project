@@ -1,9 +1,9 @@
 {
  "path": "tests/test_api.py",
  "lang": "python",
- "hash": "454d769b304ef114912964153de92a4294507624",
- "size": 7855,
- "tokens_est": 1964,
+ "hash": "24ad9de7c1b2c15c54d5a4dd36dbc5f7d6b29ac0",
+ "size": 9062,
+ "tokens_est": 2266,
  "symbols": [
   {
    "name": "pytestmark",
@@ -148,13 +148,23 @@
    "end": 189,
    "sig": "def test_settings_roundtrip(client, monkeypatch, tmp_path)",
    "doc": ""
+  },
+  {
+   "name": "test_discrepancy_report_docx",
+   "kind": "function",
+   "line": 192,
+   "end": 219,
+   "sig": "def test_discrepancy_report_docx(client, sample_repo)",
+   "doc": "Отчёт о расхождениях: docx из двух частей (код и БД) с итерациями."
   }
  ],
  "imports_raw": [
   "__future__",
   "os",
   "conftest",
-  "app"
+  "app",
+  "io",
+  "docx"
  ],
  "links": [],
  "imports": [

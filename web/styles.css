@@ -142,6 +142,22 @@ textarea { resize: vertical; font-family: Consolas, "Courier New", monospace; }
   border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px;
   color: var(--muted); height: fit-content; margin-top: 1px;
 }
+.diff-list { max-height: 560px; overflow: auto; margin-top: 12px; }
+.diff-row {
+  display: flex; gap: 10px; padding: 4px 12px; font-size: 12.5px;
+  font-family: Consolas, monospace; align-items: baseline;
+  border-top: 1px dashed rgba(255,255,255,.05);
+}
+.diff-badge {
+  min-width: 22px; text-align: center; font-weight: 700; border-radius: 4px;
+  padding: 0 4px; font-size: 12px;
+}
+.diff-badge.add, .diff-row.add > span:last-child b { color: var(--accent2); }
+.diff-badge.rem, .diff-row.rem > span:last-child b { color: var(--danger); }
+.diff-badge.mod, .diff-row.mod > span:last-child b { color: #e0b45a; }
+.diff-badge.add { background: rgba(53, 196, 141, .14); }
+.diff-badge.rem { background: rgba(229, 100, 108, .14); }
+.diff-badge.mod { background: rgba(224, 180, 90, .14); }
 .table-wrap { overflow: auto; max-height: 460px; }
 table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,.06); }

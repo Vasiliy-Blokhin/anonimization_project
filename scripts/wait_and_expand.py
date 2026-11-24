@@ -39,7 +39,7 @@ c = AiManagerClient(ai["url"], PW, ai.get("model") or "")
 print("resolve_model:", c.resolve_model(), flush=True)
 t0 = time.time()
 try:
-    terms = c.expand_terms("биллинг энергокомпании", ["customer"], timeout=2400)
+    terms = c.expand_terms("биллинг оператора связи", ["customer"], timeout=2400)
     print("EXPAND OK за", round(time.time() - t0, 1), "с:", terms, flush=True)
 except Exception as e:  # noqa: BLE001
     print("EXPAND FAIL:", type(e).__name__, str(e)[:300],

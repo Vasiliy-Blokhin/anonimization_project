@@ -27,6 +27,7 @@
   <button class="tab" data-tab="code">Кодовая база</button>
   <button class="tab" data-tab="manual">Ручные правки</button>
   <button class="tab locked" data-tab="db" id="tabBtnDb" title="Сначала проверьте подключение в «Параметрах поиска»">🔒 База данных</button>
+  <button class="tab" data-tab="diff">Контроль изменений БД</button>
   <button class="tab" data-tab="journal">Журнал</button>
   <button class="tab" data-tab="projects">Проекты</button>
   <button class="tab" data-tab="instruction">Инструкция</button>
@@ -78,10 +79,10 @@
       <div class="card">
         <h3>Ключевые слова</h3>
         <p class="hint">Через запятую или с новой строки; поддерживаются фразы.</p>
-        <textarea id="codeKeywords" rows="4" placeholder="Иван Петров, acme-corp, reactor, договор"></textarea>
+        <textarea id="codeKeywords" rows="4" placeholder="Иван Петров, acme-corp, заказ, договор"></textarea>
         <h3 style="margin-top:14px">Смысловое описание</h3>
         <p class="hint">ИИ предложит синонимы и родственные термины.</p>
-        <textarea id="semanticInput" rows="3" placeholder="Например: система учёта персонала атомной станции — допуски, дозиметрия, смены"></textarea>
+        <textarea id="semanticInput" rows="3" placeholder="Например: система расчётов с клиентами — заказы, отгрузки, смены"></textarea>
         <label>Терминов от ИИ<input type="number" id="aiTermCount" value="10" min="1" max="100"><small class="hint">сколько ключевых слов предложит модель (1–100)</small></label>
         <div class="row">
           <button id="btnExpand" class="btn">Расширить список через ИИ</button>
@@ -216,7 +217,7 @@
       <div class="card">
         <h3>Итерация</h3>
         <p class="hint">Переименование объектов БД фиксируется отдельной итерацией.</p>
-        <label>Название итерации<input id="dbIterLabel" placeholder="Например: схема ВВЭР, ноябрь"></label>
+        <label>Название итерации<input id="dbIterLabel" placeholder="Например: переименование схем, ноябрь"></label>
       </div>
       <div class="card">
         <h3>Действия</h3>
@@ -250,6 +251,45 @@
     </div>
   </section>
 
+  <!-- ======================= КОНТРОЛЬ ИЗМЕНЕНИЙ БД ======================= -->
+  <section id="tab-diff" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Оригинальная БД</h3>
+        <p class="hint">Эталонная база, с которой сравниваем.</p>
+        <div class="form-grid">
+          <label>Хост<input id="diffHostA" value="localhost"></label>
+          <label>Порт<input id="diffPortA" type="number" value="5432"></label>
+          <label>База данных<input id="diffDbA" value="postgres"></label>
+          <label>Пользователь<input id="diffUserA" value="postgres"></label>
+          <label>Пароль<input id="diffPasswordA" type="password" placeholder="не задан"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Изменённая БД</h3>
+        <p class="hint">База после правок: в ней ищем добавленное, удалённое и изменённое.</p>
+        <div class="form-grid">
+          <label>Хост<input id="diffHostB" value="localhost"></label>
+          <label>Порт<input id="diffPortB" type="number" value="5432"></label>
+          <label>База данных<input id="diffDbB" value="postgres"></label>
+          <label>Пользователь<input id="diffUserB" value="postgres"></label>
+          <label>Пароль<input id="diffPasswordB" type="password" placeholder="не задан"></label>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Сравнение схем</h3>
+      <p class="hint">Сравниваются пользовательские схемы, таблицы/представления и поля (тип, NULL, умолчание). Данные не читаются.</p>
+      <div class="row">
+        <button id="btnDiffCompare" class="btn primary">Сравнить</button>
+        <span id="diffSummary" class="ok-hint"></span>
+      </div>
+      <div id="diffResult" class="diff-list">
+        <p class="hint">Укажите подключения к обеим базам и нажмите «Сравнить».</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ======================= ЖУРНАЛ ======================= -->
   <section id="tab-journal" class="panel">
     <div class="card">
@@ -267,6 +307,7 @@
             <option value="restored">Восстановлено</option>
           </select>
           <button id="btnJournalRefresh" class="btn">Обновить</button>
+          <button id="btnJournalReport" class="btn" title="Отчёт Word: две части — кодовая база и БД, с итерациями, датами и изменениями">Отчёт (docx)</button>
         </div>
       </div>
       <p class="hint">Одинаковые значения в файле — одна запись (×N — число мест). ↩ — отменить замену, ↪ — повторить. Итерацию без применённых изменений можно удалить.</p>
@@ -280,7 +321,7 @@
       <div class="card">
         <h3>Новый проект</h3>
         <p class="hint">Для проекта создаётся отдельная БД журнала.</p>
-        <label>Название<input id="newProjectName" placeholder="Например: Атомэнерго — стенд 2"></label>
+        <label>Название<input id="newProjectName" placeholder="Например: Ромашка — стенд 2"></label>
         <label>Корневая папка проекта<input id="newProjectRoot" placeholder="C:\projects\my-target-project"></label>
         <button id="btnCreateProject" class="btn primary">Создать проект</button>
       </div>

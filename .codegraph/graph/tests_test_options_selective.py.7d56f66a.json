@@ -1,9 +1,9 @@
 {
  "path": "tests/test_options_selective.py",
  "lang": "python",
- "hash": "b1e1f8232e964fe0958fb9bb485f7f8d5c6cc3ce",
- "size": 11224,
- "tokens_est": 2806,
+ "hash": "f57dabf509cbdada5b0103016e16816f1621bb19",
+ "size": 11173,
+ "tokens_est": 2794,
  "symbols": [
   {
    "name": "pytestmark",
@@ -98,7 +98,7 @@
    "kind": "const",
    "line": 156,
    "end": 156,
-   "sig": "TRIGGER_SQL = '\\nCREATE OR REPLACE FUNCTION reactor_core.log_assembly_chan",
+   "sig": "TRIGGER_SQL = '\\nCREATE OR REPLACE FUNCTION order_core.log_item_change()\\n",
    "doc": ""
   },
   {
@@ -115,7 +115,7 @@
    "line": 182,
    "end": 216,
    "sig": "def pg_selective(manager)",
-   "doc": "Живая БД атомной тематики без финального restore."
+   "doc": "Живая демо-БД без финального restore."
   },
   {
    "name": "test_db_selective_restore",

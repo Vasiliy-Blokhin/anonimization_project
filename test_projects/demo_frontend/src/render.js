@@ -2,10 +2,10 @@ import {
   fetchD37UnitList,
   getD39Telemetry,
   fetchPersonnel,
-  fetchPersonnelDosimetry,
+  fetchPersonnelBonus,
 } from "./api.js";
 
-// Карточки реакторных блоков с телеметрией мощности
+// Карточки заказов с телеметрией суммы
 export async function renderD40Units(container) {
   const d41Units = await fetchD37UnitList();
   container.innerHTML = "";
@@ -16,28 +16,28 @@ export async function renderD40Units(container) {
     card.innerHTML = `
       <h3>${unit.d4_name}</h3>
       <p>Тип: ${unit.d5_type}</p>
-      <p>Тепловая мощность: ${telemetry.thermal_power_mwt} МВт</p>
-      <p>Давление в контуре: ${telemetry.coolant_pressure_mpa} МПа</p>
+      <p>Сумма заказа: ${telemetry.order_amount} руб.</p>
+      <p>Вес доставки: ${telemetry.delivery_weight_kg} кг</p>
     `;
     container.appendChild(card);
   }
 }
 
-// Таблица персонала с суммарной дозой за период
+// Таблица персонала с суммарным бонусом за период
 export async function renderPersonnelTable(container) {
   const personnel = await fetchPersonnel();
   container.innerHTML = "";
   const table = document.createElement("table");
-  table.innerHTML = "<tr><th>ФИО</th><th>Должность</th><th>Подразделение</th><th>Доза, мЗв</th></tr>";
+  table.innerHTML = "<tr><th>ФИО</th><th>Должность</th><th>Подразделение</th><th>Бонус, руб.</th></tr>";
   for (const person of personnel) {
-    const dosimetry = await fetchPersonnelDosimetry(person.personnel_id);
-    const totalDose = dosimetry.reduce((sum, rec) => sum + rec.dose_msv, 0);
+    const bonus = await fetchPersonnelBonus(person.personnel_id);
+    const totalBonus = bonus.reduce((sum, rec) => sum + rec.bonus_rub, 0);
     const row = document.createElement("tr");
     row.innerHTML = `
       <td>${person.full_name}</td>
       <td>${person.position}</td>
       <td>${person.department}</td>
-      <td>${totalDose.toFixed(2)}</td>
+      <td>${totalBonus.toFixed(2)}</td>
     `;
     table.appendChild(row);
   }

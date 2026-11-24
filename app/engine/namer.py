@@ -53,7 +53,7 @@ def _split_camel(word: str, base: int) -> list[tuple[str, int, int]]:
     """camelCase / PascalCase / ACRONYMWord: части слова с офсетами.
 
     Регистр определяется по Unicode, поэтому работает и для кириллицы
-    (``реакторБлоков`` -> реактор + Блоков).
+    (``заказБлоков`` -> заказ + Блоков).
     """
     result: list[tuple[str, int, int]] = []
     start = 0

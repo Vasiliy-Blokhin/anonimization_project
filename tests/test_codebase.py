@@ -7,7 +7,7 @@ from app.engine.codebase import CodebaseEngine, ScanOptions
 from app.engine.keywords import KeywordSet
 from app.engine.namer import NeutralNamer
 
-KW = KeywordSet.parse("reactor, personnel, dosimetry")
+KW = KeywordSet.parse("order, personnel, bonus")
 
 
 def snapshot(root):
@@ -27,14 +27,14 @@ def test_scan_finds_replacements(sample_repo):
 
 
 def test_cross_language_consistency(sample_repo):
-    """Эндпоинт /api/v1/reactor-units заменяется одинаково в Python и JS."""
+    """Одинаковые фрагменты заменяются одинаково в Python и JS."""
     engine = CodebaseEngine(sample_repo, KW, NeutralNamer())
     scan = engine.build_plan()
     py_plan = next(p for p in scan.plans if p.path.endswith("main.py"))
     js_plan = next(p for p in scan.plans if p.path.endswith("api.js"))
     py_new = {r.old: r.new for r in py_plan.replacements}
     js_new = {r.old: r.new for r in js_plan.replacements}
-    assert py_new["dosimetry"] == js_new["dosimetry"]
+    assert py_new["bonus"] == js_new["bonus"]
     assert py_new["personnel"] == js_new["personnel"]
 
 
@@ -54,7 +54,7 @@ def test_apply_removes_keywords(sample_repo, manager):
     assert after != before
     for path, content in after.items():
         low = content.lower()
-        for kw in ("reactor", "personnel", "dosimetry"):
+        for kw in ("order", "personnel", "bonus"):
             assert kw not in low, f"{kw} остался в {path}"
     # журнал заполнен: одна запись на уникальный фрагмент файла
     changes = storage.list_changes(scope="code")
@@ -165,8 +165,8 @@ def test_restore_all_preserves_contour_edits(tmp_path, manager):
 def test_gitignore_respected(tmp_path):
     (tmp_path / ".gitignore").write_text("secret_folder/\n", encoding="utf-8")
     (tmp_path / "secret_folder").mkdir()
-    (tmp_path / "secret_folder" / "a.py").write_text("reactor = 1\n", encoding="utf-8")
-    (tmp_path / "b.py").write_text("reactor = 2\n", encoding="utf-8")
+    (tmp_path / "secret_folder" / "a.py").write_text("order = 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("order = 2\n", encoding="utf-8")
     engine = CodebaseEngine(tmp_path, KW, NeutralNamer())
     scan = engine.build_plan()
     assert [p.path for p in scan.plans] == ["b.py"]
@@ -184,14 +184,14 @@ def test_apply_idempotent_offsets(sample_repo):
 # ---------- вложенные фрагменты, кириллица, кодировки ----------
 
 CYR_SRC = (
-    '"""Модуль учёта реакторных блоков.\n\nДемонстрация: реакторные блоки.\n"""\n'
-    'реактор_блока = 1\n\n\n'
-    'class РеакторБлок:\n'
-    '    """Описание реакторного блока."""\n\n'
-    '    def получитьРеактор(self, реакторИд):\n'
-    '        query = "SELECT реактор_имя FROM реакторы WHERE реактор_ид = %s"\n'
-    '        # комментарий про реактор и Заказчика\n'
-    '        return query % реакторИд\n'
+    '"""Модуль учёта клиентских заказов.\n\nДемонстрация: заказы клиентов.\n"""\n'
+    'заказ_клиента = 1\n\n\n'
+    'class ЗаказБлок:\n'
+    '    """Описание клиентского заказа."""\n\n'
+    '    def получитьЗаказ(self, заказИд):\n'
+    '        query = "SELECT заказ_имя FROM заказы WHERE заказ_ид = %s"\n'
+    '        # комментарий про заказ и Заказчика\n'
+    '        return query % заказИд\n'
 )
 
 
@@ -228,14 +228,14 @@ def test_phrase_masked_inside_comment(tmp_path):
 
 def test_cyrillic_code_strings_comments(tmp_path):
     (tmp_path / "app.py").write_text(CYR_SRC, encoding="utf-8")
-    scan = CodebaseEngine(tmp_path, KeywordSet.parse("реактор, заказчик"), NeutralNamer()).build_plan()
+    scan = CodebaseEngine(tmp_path, KeywordSet.parse("заказ, заказчик"), NeutralNamer()).build_plan()
     out, plan = _applied(tmp_path, scan, "app.py")
     repl = {r.old: r.new for r in plan.replacements}
-    assert "еактор" not in out.lower() and "аказчик" not in out.lower()
-    assert repl["реактор_блока"].endswith("_блока")
-    assert repl["РеакторБлок"].endswith("Блок")
-    assert repl["получитьРеактор"].startswith("получить")
-    assert repl["реакторы"].endswith("ы")              # вложенный фрагмент слова в SQL
+    assert "каза" not in out.lower() and "азчик" not in out.lower()
+    assert repl["заказ_клиента"].endswith("_клиента")
+    assert repl["ЗаказБлок"].endswith("Блок")
+    assert repl["получитьЗаказ"].startswith("получить")
+    assert repl["заказы"].endswith("ы")              # вложенный фрагмент слова в SQL
     assert repl["Заказчика"].endswith("а")
 
 
@@ -258,11 +258,11 @@ def test_cyrillic_docstring_removed_exactly(tmp_path):
 
 
 def test_apply_keeps_encoding_and_line_endings(tmp_path, fake_storage):
-    cp1251 = '// Реакторный блок\r\nvar реактор_блок = "Реактор";\r\n'.encode("cp1251")
-    utf16 = "CREATE TABLE реакторные_блоки (имя text);\r\n".encode("utf-16")
+    cp1251 = '// Заказная позиция\r\nvar заказ_клиент = "Заказ";\r\n'.encode("cp1251")
+    utf16 = "CREATE TABLE заказные_позиции (имя text);\r\n".encode("utf-16")
     (tmp_path / "win.cs").write_bytes(cp1251)
     (tmp_path / "u16.sql").write_bytes(utf16)
-    engine = CodebaseEngine(tmp_path, KeywordSet.parse("реактор"), NeutralNamer())
+    engine = CodebaseEngine(tmp_path, KeywordSet.parse("заказ"), NeutralNamer())
     scan = engine.build_plan()
     assert scan.total_replacements == 4
     assert not engine.apply(scan, fake_storage, 1)["errors"]

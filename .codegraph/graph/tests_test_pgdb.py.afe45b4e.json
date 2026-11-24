@@ -1,9 +1,9 @@
 {
  "path": "tests/test_pgdb.py",
  "lang": "python",
- "hash": "864d6738cad0d12538ed95e8b4967e85381146d4",
- "size": 7047,
- "tokens_est": 1762,
+ "hash": "d89e93fffc247d98dffc7974c78945a92a14c9cc",
+ "size": 6997,
+ "tokens_est": 1750,
  "symbols": [
   {
    "name": "SCHEMA_SQL",
@@ -18,7 +18,7 @@
    "kind": "const",
    "line": 22,
    "end": 22,
-   "sig": "TRIGGER_SQL = '\\nCREATE OR REPLACE FUNCTION reactor_core.log_assembly_chan",
+   "sig": "TRIGGER_SQL = '\\nCREATE OR REPLACE FUNCTION order_core.log_item_change()\\n",
    "doc": ""
   },
   {
@@ -34,7 +34,7 @@
    "kind": "const",
    "line": 36,
    "end": 36,
-   "sig": "KW = KeywordSet.parse('reactor, radiation, dosimeter, assembly, e",
+   "sig": "KW = KeywordSet.parse('order, delivery, shipment, item, employee,",
    "doc": ""
   },
   {

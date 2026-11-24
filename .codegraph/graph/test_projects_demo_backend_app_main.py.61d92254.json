@@ -1,9 +1,9 @@
 {
  "path": "test_projects/demo_backend/app/main.py",
  "lang": "python",
- "hash": "cda538f26449e92857ac4bc2fe2d69aef4fe8017",
- "size": 3216,
- "tokens_est": 804,
+ "hash": "cde1cc6b53ddd9a3838fae9a24aee0fffe9ee8b6",
+ "size": 3124,
+ "tokens_est": 781,
  "symbols": [
   {
    "name": "app",
@@ -54,19 +54,19 @@
    "doc": ""
   },
   {
-   "name": "get_personnel_dosimetry",
+   "name": "get_personnel_bonus",
    "kind": "function",
    "line": 58,
    "end": 70,
-   "sig": "async def get_personnel_dosimetry(personnel_id, db)",
+   "sig": "async def get_personnel_bonus(personnel_id, db)",
    "doc": ""
   },
   {
-   "name": "create_dosimetry_record",
+   "name": "create_bonus_record",
    "kind": "function",
    "line": 73,
    "end": 79,
-   "sig": "async def create_dosimetry_record(record, db)",
+   "sig": "async def create_bonus_record(record, db)",
    "doc": ""
   }
  ],

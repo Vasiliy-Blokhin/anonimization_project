@@ -1,0 +1,51 @@
+{
+ "path": "app/engine/dbcompare.py",
+ "lang": "python",
+ "hash": "c46c8db368defc2a4eaa6418305714e2ac16d0e4",
+ "size": 6652,
+ "tokens_est": 1663,
+ "symbols": [
+  {
+   "name": "fetch_metadata",
+   "kind": "function",
+   "line": 20,
+   "end": 65,
+   "sig": "def fetch_metadata(params)",
+   "doc": "Снимок структуры БД: схемы, таблицы/представления, поля."
+  },
+  {
+   "name": "diff_metadata",
+   "kind": "function",
+   "line": 72,
+   "end": 139,
+   "sig": "def diff_metadata(original, modified)",
+   "doc": "Diff двух снимков: original — эталон, modified — изменённая база."
+  },
+  {
+   "name": "col_key",
+   "kind": "function",
+   "line": 78,
+   "end": 79,
+   "sig": "def col_key(c)",
+   "doc": ""
+  },
+  {
+   "name": "compare_databases",
+   "kind": "function",
+   "line": 142,
+   "end": 153,
+   "sig": "def compare_databases(original, modified)",
+   "doc": "Подключается к обеим БД и возвращает diff их схем."
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "typing",
+  "psycopg2",
+  ".pgdb"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/pgdb.py"
+ ]
+}

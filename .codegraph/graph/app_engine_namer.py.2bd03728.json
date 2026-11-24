@@ -1,9 +1,9 @@
 {
  "path": "app/engine/namer.py",
  "lang": "python",
- "hash": "1f5ced58b50d9d5ffaee4f8b941859e6e788d6db",
- "size": 9946,
- "tokens_est": 2487,
+ "hash": "e0e6524466710296f622a601d503c8f92e387d5f",
+ "size": 9942,
+ "tokens_est": 2486,
  "symbols": [
   {
    "name": "CTX_PREFIX",

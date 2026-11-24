@@ -1,9 +1,9 @@
 {
  "path": "scripts/e2e_check.py",
  "lang": "python",
- "hash": "c25673efb059cc6c47a599fd5c4c7a2193f2a328",
- "size": 6700,
- "tokens_est": 1675,
+ "hash": "a7886724bcdab73162dc87218f08b1e6f6ada588",
+ "size": 6675,
+ "tokens_est": 1669,
  "symbols": [
   {
    "name": "BASE",

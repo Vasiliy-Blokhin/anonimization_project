@@ -1,19 +1,24 @@
 """REST API сервиса обезличивания."""
 from __future__ import annotations
 
+import re
 import uuid
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel
 
 from ..ai import AiError, AiManagerClient
 from ..engine.codebase import CodebaseEngine, ScanOptions, ScanResult
+from ..engine.dbcompare import compare_databases
 from ..engine.keywords import KeywordSet
 from ..engine.manual import ManualEngine, ManualPlan, ManualRule
 from ..engine.namer import NeutralNamer
 from ..engine.pgdb import PgConnectionParams, PgEngine, PgError
+from ..engine.report import report_bytes
 from ..settings import load_settings, save_settings
 from ..storage import ProjectManager, StorageError
 
@@ -151,6 +156,12 @@ class DbApplyBody(DbConnectionBody):
     label: str = ""
     replace_data: bool = False      # абстрактные значения в переименованных полях
     truncate_rows: int = 0          # > 0 — усечь каждую таблицу до первых N строк
+
+
+class DbCompareBody(BaseModel):
+    """Два подключения для контроля изменений БД: оригинал и изменённая."""
+    original: DbConnectionBody
+    modified: DbConnectionBody
 
 
 class AiSettingsBody(BaseModel):
@@ -615,6 +626,24 @@ def db_restore(slug: str, body: DbConnectionBody) -> dict:
         storage.close()
 
 
+@router.post("/projects/{slug}/db/compare")
+def db_compare(slug: str, body: DbCompareBody) -> dict:
+    """Контроль изменений БД: сравнение схем оригинальной и изменённой баз."""
+    storage = _storage(slug)
+    try:
+        result = compare_databases(
+            PgConnectionParams.from_dict(body.original.dict()),
+            PgConnectionParams.from_dict(body.modified.dict()))
+        total = result["total"]
+        if not any(total.values()):
+            result["message"] = "Различий не найдено — схемы идентичны"
+        return result
+    except PgError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    finally:
+        storage.close()
+
+
 # ---------------------------------------------------------------------------
 # Журнал и сессии
 # ---------------------------------------------------------------------------
@@ -639,6 +668,34 @@ def list_sessions(slug: str) -> dict:
         return {"sessions": storage.list_sessions()}
     finally:
         storage.close()
+
+
+@router.get("/projects/{slug}/report")
+def download_report(slug: str) -> Response:
+    """Отчёт о расхождениях (журнал изменений) в формате DOCX:
+    две части — кодовая база и БД, с итерациями, датами и заменами."""
+    project = _project_or_404(slug)
+    storage = _storage(slug)
+    try:
+        sessions = storage.list_sessions(limit=10000)
+        changes = storage.list_changes(limit=1000000)
+    finally:
+        storage.close()
+    content = report_bytes(project, sessions, changes)
+    # имя файла может быть кириллическим (слаг проекта) — заголовки только
+    # latin-1, поэтому ASCII-вариант плюс UTF-8 форма по RFC 5987
+    ascii_slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", slug).strip("-") or "project"
+    utf8_name = quote(f"report_{slug}.docx")
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument"
+                   ".wordprocessingml.document",
+        headers={
+            "Content-Disposition":
+                f'attachment; filename="report_{ascii_slug}.docx"; '
+                f"filename*=UTF-8''{utf8_name}",
+        },
+    )
 
 
 @router.delete("/projects/{slug}/sessions/{session_id}")

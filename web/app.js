@@ -665,6 +665,116 @@ $("btnDbRestore").onclick = async () => {
 };
 
 // ---------------------------------------------------------------------------
+// Контроль изменений БД (сравнение двух схем)
+// ---------------------------------------------------------------------------
+
+function diffConnBody(side) {
+  const s = side === "a" ? "A" : "B";
+  return {
+    host: $(`diffHost${s}`).value.trim(),
+    port: parseInt($(`diffPort${s}`).value, 10) || 5432,
+    dbname: $(`diffDb${s}`).value.trim(),
+    user: $(`diffUser${s}`).value.trim(),
+    password: $(`diffPassword${s}`).value,
+  };
+}
+
+$("btnDiffCompare").onclick = async () => {
+  if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  const btn = $("btnDiffCompare");
+  btn.disabled = true;
+  $("diffSummary").textContent = "сравнение…";
+  try {
+    const res = await api(`/api/projects/${state.activeSlug}/db/compare`, {
+      method: "POST",
+      body: JSON.stringify({
+        original: diffConnBody("a"),
+        modified: diffConnBody("b"),
+      }),
+    });
+    renderDbDiff(res);
+  } catch (e) {
+    $("diffSummary").textContent = "";
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+const DIFF_KIND_LABELS = { table: "таблица", view: "представление", matview: "матпредставление" };
+
+function renderDbDiff(res) {
+  const t = res.total;
+  const parts = [
+    t.schemas_added || t.schemas_removed
+      ? `схемы: +${t.schemas_added} / −${t.schemas_removed}` : "",
+    t.tables_added || t.tables_removed
+      ? `таблицы: +${t.tables_added} / −${t.tables_removed}` : "",
+    t.columns_added || t.columns_removed || t.columns_changed
+      ? `поля: +${t.columns_added} / −${t.columns_removed} / ~${t.columns_changed}` : "",
+  ].filter(Boolean);
+  $("diffSummary").textContent =
+    parts.length ? `«${res.original_db}» → «${res.modified_db}»: ${parts.join("; ")}` : "различий нет";
+  const box = $("diffResult");
+  if (!parts.length) {
+    box.innerHTML = `<p class="hint">${esc(res.message || "Схемы баз идентичны.")}</p>`;
+    return;
+  }
+
+  const row = (badge, cls, html) =>
+    `<div class="diff-row ${cls}"><span class="diff-badge ${cls}">${badge}</span><span>${html}</span></div>`;
+  const escq = (s) => esc(`${s}`);
+
+  const blocks = [];
+  if (t.schemas_added || t.schemas_removed) {
+    const rows = [
+      ...res.schemas.added.map((s) => row("+", "add", `<b>${escq(s)}</b> — добавлена`)),
+      ...res.schemas.removed.map((s) => row("−", "rem", `<b>${escq(s)}</b> — удалена`)),
+    ];
+    blocks.push(diffBlock("Схемы", rows));
+  }
+  if (t.tables_added || t.tables_removed) {
+    const rows = [
+      ...res.tables.added.map((o) => row("+", "add",
+        `<b>${escq(o.schema)}.${escq(o.name)}</b> — добавлена (${DIFF_KIND_LABELS[o.kind] || o.kind})`)),
+      ...res.tables.removed.map((o) => row("−", "rem",
+        `<b>${escq(o.schema)}.${escq(o.name)}</b> — удалена (${DIFF_KIND_LABELS[o.kind] || o.kind})`)),
+    ];
+    blocks.push(diffBlock("Таблицы и представления", rows));
+  }
+  if (t.columns_added || t.columns_removed || t.columns_changed) {
+    const rows = [
+      ...res.columns.added.map((c) => row("+", "add",
+        `<b>${escq(c.schema)}.${escq(c.table)}.${escq(c.name)}</b> — добавлено, тип ${escq(c.type)}`)),
+      ...res.columns.removed.map((c) => row("−", "rem",
+        `<b>${escq(c.schema)}.${escq(c.table)}.${escq(c.name)}</b> — удалено (было ${escq(c.type)})`)),
+      ...res.columns.changed.map((c) => {
+        const diffs = [`тип: ${escq(c.original_type)} → ${escq(c.modified_type)}`];
+        if (c.original_nullable !== c.modified_nullable)
+          diffs.push(c.modified_nullable ? "NULL разрешён" : "NOT NULL");
+        if (String(c.original_default) !== String(c.modified_default))
+          diffs.push(`умолчание: ${escq(c.original_default ?? "—")} → ${escq(c.modified_default ?? "—")}`);
+        return row("~", "mod",
+          `<b>${escq(c.schema)}.${escq(c.table)}.${escq(c.name)}</b> — ${diffs.join(", ")}`);
+      }),
+    ];
+    blocks.push(diffBlock("Поля", rows));
+  }
+  box.innerHTML = blocks.join("");
+}
+
+function diffBlock(title, rows) {
+  return `<details class="plan-file" open>
+    <summary>${title} <span class="count">${rows.length}</span></summary>
+    ${rows.join("")}
+  </details>`;
+}
+
+// ---------------------------------------------------------------------------
+// Журнал: группировка по итерациям, выборочная отмена/повтор
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
 // Журнал: группировка по итерациям, выборочная отмена/повтор
 // ---------------------------------------------------------------------------
 
@@ -769,6 +879,29 @@ window.toggleChange = async (changeId, scope, ev) => {
 $("btnJournalRefresh").onclick = loadJournal;
 $("journalScope").onchange = loadJournal;
 $("journalStatus").onchange = loadJournal;
+
+// Отчёт о расхождениях в формате docx: скачивание файла
+$("btnJournalReport").onclick = async () => {
+  if (!state.activeSlug) return;
+  try {
+    const res = await fetch(`/api/projects/${state.activeSlug}/report`);
+    if (!res.ok) {
+      let msg = res.statusText;
+      try { msg = (await res.json()).detail || msg; } catch (e) { /* тело не JSON */ }
+      throw new Error(msg);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `report_${state.activeSlug}.docx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast("Отчёт сформирован");
+  } catch (e) { toast(e.message, true); }
+};
 
 // ---------------------------------------------------------------------------
 // Проекты: создание

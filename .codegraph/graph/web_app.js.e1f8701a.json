@@ -1,9 +1,9 @@
 {
  "path": "web/app.js",
  "lang": "js",
- "hash": "d2f8870ea87976383cf93d03aa7c7d970e70bf71",
- "size": 38258,
- "tokens_est": 9565,
+ "hash": "40014a6a068885ce7cbcd7d225474cf522e42f15",
+ "size": 43416,
+ "tokens_est": 10854,
  "symbols": [
   {
    "name": "$",
@@ -206,42 +206,82 @@
    "doc": "const box = $(\"dbPlan\");"
   },
   {
+   "name": "diffConnBody",
+   "kind": "function",
+   "line": 671,
+   "end": 671,
+   "sig": "diffConnBody(side)",
+   "doc": "const s = side === \"a\" ? \"A\" : \"B\";"
+  },
+  {
+   "name": "renderDbDiff",
+   "kind": "function",
+   "line": 706,
+   "end": 706,
+   "sig": "renderDbDiff(res)",
+   "doc": "const t = res.total;"
+  },
+  {
+   "name": "row",
+   "kind": "const",
+   "line": 724,
+   "end": 724,
+   "sig": "const row = (badge, cls, html) =>",
+   "doc": "`<div class=\"diff-row ${cls}\"><span class=\"diff-badge ${cls}\">${badge}</span><span>${html}</span></div>`;"
+  },
+  {
+   "name": "escq",
+   "kind": "const",
+   "line": 726,
+   "end": 726,
+   "sig": "const escq = (s) => esc(`${s}`);",
+   "doc": "const blocks = [];"
+  },
+  {
+   "name": "diffBlock",
+   "kind": "function",
+   "line": 766,
+   "end": 766,
+   "sig": "diffBlock(title, rows)",
+   "doc": "return `<details class=\"plan-file\" open>"
+  },
+  {
    "name": "loadJournal",
    "kind": "function",
-   "line": 673,
-   "end": 673,
+   "line": 783,
+   "end": 783,
    "sig": "loadJournal()",
    "doc": "if (!state.activeSlug) return;"
   },
   {
    "name": "loadInstruction",
    "kind": "function",
-   "line": 816,
-   "end": 816,
+   "line": 949,
+   "end": 949,
    "sig": "loadInstruction()",
    "doc": "if (state.instructionLoaded) return;"
   },
   {
    "name": "loadServiceSettings",
    "kind": "function",
-   "line": 832,
-   "end": 832,
+   "line": 965,
+   "end": 965,
    "sig": "loadServiceSettings()",
    "doc": "try {"
   },
   {
    "name": "mk",
    "kind": "const",
-   "line": 919,
-   "end": 919,
+   "line": 1052,
+   "end": 1052,
    "sig": "const mk = (text, d) => {",
    "doc": "const b = document.createElement(\"button\");"
   },
   {
    "name": "openHashTab",
    "kind": "function",
-   "line": 949,
-   "end": 949,
+   "line": 1082,
+   "end": 1082,
    "sig": "openHashTab()",
    "doc": "const t = location.hash.replace(\"#\", \"\");"
   }

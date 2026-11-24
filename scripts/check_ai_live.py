@@ -24,7 +24,7 @@ except Exception as e:
     print("PROBE FAIL:", type(e).__name__, e)
 
 try:
-    t = client.expand_terms("биллинг энергокомпании", ["customer"], timeout=900)
+    t = client.expand_terms("биллинг оператора связи", ["customer"], timeout=900)
     print("EXPAND OK:", t)
 except Exception as e:
     print("EXPAND FAIL:", type(e).__name__, e)

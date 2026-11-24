@@ -1,9 +1,9 @@
 {
  "path": "test_projects/demo_safety/PersonnelAccessService.java",
  "lang": "java",
- "hash": "4f4083624e2a329a51b7522622a48ff44913d4cc",
- "size": 846,
- "tokens_est": 212,
+ "hash": "e567bf33f5f45f25787ae116f8cb2f4a666d873c",
+ "size": 831,
+ "tokens_est": 208,
  "symbols": [
   {
    "name": "PersonnelAccessPermit",

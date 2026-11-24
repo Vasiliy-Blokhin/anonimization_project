@@ -1,9 +1,9 @@
 {
  "path": "test_projects/demo_backend/app/models.py",
  "lang": "python",
- "hash": "dfff31c1237c69ebde136269d5cde0855941ba59",
- "size": 803,
- "tokens_est": 201,
+ "hash": "2cf80cc4dc341121b041b013f329f9ba530ec6e6",
+ "size": 773,
+ "tokens_est": 194,
  "symbols": [
   {
    "name": "D1UnitModel",
@@ -11,7 +11,7 @@
    "line": 5,
    "end": 14,
    "sig": "class D1UnitModel(BaseModel)",
-   "doc": "Модель реакторного блока с параметрами мощности."
+   "doc": "Модель заказа с параметрами суммы."
   },
   {
    "name": "Config",
@@ -35,7 +35,7 @@
    "line": 17,
    "end": 26,
    "sig": "class PersonnelModel(BaseModel)",
-   "doc": "Модель персонала АЭС: ФИО, должность, подразделение."
+   "doc": "Модель персонала магазина: ФИО, должность, подразделение."
   },
   {
    "name": "Config",
@@ -54,12 +54,12 @@
    "doc": ""
   },
   {
-   "name": "DosimetryRecordModel",
+   "name": "BonusRecordModel",
    "kind": "class",
    "line": 29,
    "end": 38,
-   "sig": "class DosimetryRecordModel(BaseModel)",
-   "doc": "Дозиметрическая запись персонала (мЗв) в точке контроля."
+   "sig": "class BonusRecordModel(BaseModel)",
+   "doc": "Запись о бонусе персонала (руб.) в точке учёта."
   },
   {
    "name": "Config",

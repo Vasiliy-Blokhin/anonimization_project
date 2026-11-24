@@ -24,9 +24,9 @@ async function fetchPersonnel() {
   return res.json();
 }
 
-async function fetchPersonnelDosimetry(personnelId) {
-  const res = await fetch(`${API_BASE}/personnel/${personnelId}/dosimetry`);
-  if (!res.ok) throw new Error("Failed to fetch personnel dosimetry");
+async function fetchPersonnelBonus(personnelId) {
+  const res = await fetch(`${API_BASE}/personnel/${personnelId}/bonus`);
+  if (!res.ok) throw new Error("Failed to fetch personnel bonus");
   return res.json();
 }
 
@@ -35,5 +35,5 @@ export {
   fetchD38UnitById,
   getD39Telemetry,
   fetchPersonnel,
-  fetchPersonnelDosimetry,
+  fetchPersonnelBonus,
 };

@@ -1,0 +1,127 @@
+{
+ "path": "tests/test_dbcompare.py",
+ "lang": "python",
+ "hash": "c14de322d528d3e1e68e584e4cf45c1d98b340e9",
+ "size": 8589,
+ "tokens_est": 2148,
+ "symbols": [
+  {
+   "name": "_meta",
+   "kind": "function",
+   "line": 23,
+   "end": 33,
+   "sig": "def _meta(database, schemas, tables, columns)",
+   "doc": ""
+  },
+  {
+   "name": "test_diff_identical",
+   "kind": "function",
+   "line": 36,
+   "end": 40,
+   "sig": "def test_diff_identical()",
+   "doc": ""
+  },
+  {
+   "name": "test_diff_schemas_and_tables",
+   "kind": "function",
+   "line": 43,
+   "end": 54,
+   "sig": "def test_diff_schemas_and_tables()",
+   "doc": ""
+  },
+  {
+   "name": "test_diff_columns_added_removed_changed",
+   "kind": "function",
+   "line": 57,
+   "end": 78,
+   "sig": "def test_diff_columns_added_removed_changed()",
+   "doc": ""
+  },
+  {
+   "name": "test_diff_columns_of_renamed_table_not_duplicated",
+   "kind": "function",
+   "line": 81,
+   "end": 93,
+   "sig": "def test_diff_columns_of_renamed_table_not_duplicated()",
+   "doc": "Поля целиком добавленной/удалённой таблицы в diff полей не попадают:"
+  },
+  {
+   "name": "ORIG_SQL",
+   "kind": "const",
+   "line": 100,
+   "end": 100,
+   "sig": "ORIG_SQL = '\\nCREATE SCHEMA core;\\nCREATE SCHEMA legacy;\\nCREATE TABLE ",
+   "doc": ""
+  },
+  {
+   "name": "MOD_SQL",
+   "kind": "const",
+   "line": 107,
+   "end": 107,
+   "sig": "MOD_SQL = '\\nCREATE SCHEMA core;\\nCREATE SCHEMA fresh;\\nCREATE TABLE c",
+   "doc": ""
+  },
+  {
+   "name": "two_dbs",
+   "kind": "function",
+   "line": 117,
+   "end": 146,
+   "sig": "def two_dbs()",
+   "doc": "Пара тестовых баз: «оригинальная» и «изменённая»."
+  },
+  {
+   "name": "params",
+   "kind": "function",
+   "line": 134,
+   "end": 137,
+   "sig": "def params(tag)",
+   "doc": ""
+  },
+  {
+   "name": "test_compare_databases_pg",
+   "kind": "function",
+   "line": 150,
+   "end": 168,
+   "sig": "def test_compare_databases_pg(two_dbs)",
+   "doc": ""
+  },
+  {
+   "name": "test_compare_databases_unreachable",
+   "kind": "function",
+   "line": 172,
+   "end": 179,
+   "sig": "def test_compare_databases_unreachable(two_dbs)",
+   "doc": ""
+  },
+  {
+   "name": "test_api_db_compare",
+   "kind": "function",
+   "line": 183,
+   "end": 216,
+   "sig": "def test_api_db_compare(client, two_dbs, tmp_path)",
+   "doc": ""
+  },
+  {
+   "name": "body",
+   "kind": "function",
+   "line": 190,
+   "end": 192,
+   "sig": "def body(p)",
+   "doc": ""
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "uuid",
+  "psycopg2",
+  "pytest",
+  "conftest",
+  "app.engine.dbcompare",
+  "app.engine.pgdb"
+ ],
+ "links": [],
+ "imports": [
+  "app/engine/dbcompare.py",
+  "app/engine/pgdb.py"
+ ]
+}

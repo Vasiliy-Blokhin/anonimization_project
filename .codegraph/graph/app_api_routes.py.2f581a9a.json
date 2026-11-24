@@ -1,408 +1,437 @@
 {
  "path": "app/api/routes.py",
  "lang": "python",
- "hash": "0eaf8d573951fb93984e6029107042a0d2d9896a",
- "size": 26613,
- "tokens_est": 6654,
+ "hash": "0cfb8642ea2ff2603e371ada8cd6c024d9cd4084",
+ "size": 28724,
+ "tokens_est": 7181,
  "symbols": [
   {
    "name": "router",
    "kind": "const",
-   "line": 20,
-   "end": 20,
+   "line": 25,
+   "end": 25,
    "sig": "router = APIRouter(prefix='/api')",
    "doc": ""
   },
   {
    "name": "get_manager",
    "kind": "function",
-   "line": 31,
-   "end": 38,
+   "line": 36,
+   "end": 43,
    "sig": "def get_manager()",
    "doc": "Менеджер проектов с текущими параметрами PostgreSQL (из настроек)."
   },
   {
    "name": "get_ai_client",
    "kind": "function",
-   "line": 41,
-   "end": 44,
+   "line": 46,
+   "end": 49,
    "sig": "def get_ai_client()",
    "doc": ""
   },
   {
    "name": "SEARCH_MODES",
    "kind": "const",
-   "line": 51,
-   "end": 51,
+   "line": 56,
+   "end": 56,
    "sig": "SEARCH_MODES = ('keywords', 'semantic', 'full')",
    "doc": ""
   },
   {
    "name": "_resolve_keywords",
    "kind": "function",
-   "line": 54,
-   "end": 87,
+   "line": 59,
+   "end": 92,
    "sig": "def _resolve_keywords(body, storage)",
    "doc": "Эффективный набор терминов по режиму поиска."
   },
   {
    "name": "_scan_options",
    "kind": "function",
-   "line": 90,
-   "end": 96,
+   "line": 95,
+   "end": 101,
    "sig": "def _scan_options(body)",
    "doc": ""
   },
   {
    "name": "_save_search_settings",
    "kind": "function",
-   "line": 99,
-   "end": 107,
+   "line": 104,
+   "end": 112,
    "sig": "def _save_search_settings(storage, body)",
    "doc": ""
   },
   {
    "name": "ProjectCreate",
    "kind": "class",
-   "line": 115,
-   "end": 117,
+   "line": 120,
+   "end": 122,
    "sig": "class ProjectCreate(BaseModel)",
    "doc": ""
   },
   {
    "name": "KeywordsBody",
    "kind": "class",
-   "line": 120,
-   "end": 121,
+   "line": 125,
+   "end": 126,
    "sig": "class KeywordsBody(BaseModel)",
    "doc": ""
   },
   {
    "name": "SearchSettingsBody",
    "kind": "class",
-   "line": 124,
-   "end": 134,
+   "line": 129,
+   "end": 139,
    "sig": "class SearchSettingsBody(BaseModel)",
    "doc": "Параметры поиска: ключевые слова, режим, смысловое описание, опции"
   },
   {
    "name": "ScanBody",
    "kind": "class",
-   "line": 137,
-   "end": 139,
+   "line": 142,
+   "end": 144,
    "sig": "class ScanBody(SearchSettingsBody)",
    "doc": "Тело запроса сканирования: настройки поиска + необязательное имя итерации."
   },
   {
    "name": "DbConnectionBody",
    "kind": "class",
-   "line": 142,
-   "end": 147,
+   "line": 147,
+   "end": 152,
    "sig": "class DbConnectionBody(BaseModel)",
    "doc": ""
   },
   {
    "name": "DbApplyBody",
    "kind": "class",
-   "line": 150,
-   "end": 153,
+   "line": 155,
+   "end": 158,
    "sig": "class DbApplyBody(DbConnectionBody)",
    "doc": ""
   },
   {
+   "name": "DbCompareBody",
+   "kind": "class",
+   "line": 161,
+   "end": 164,
+   "sig": "class DbCompareBody(BaseModel)",
+   "doc": "Два подключения для контроля изменений БД: оригинал и изменённая."
+  },
+  {
    "name": "AiSettingsBody",
    "kind": "class",
-   "line": 156,
-   "end": 159,
+   "line": 167,
+   "end": 170,
    "sig": "class AiSettingsBody(BaseModel)",
    "doc": ""
   },
   {
    "name": "SemanticBody",
    "kind": "class",
-   "line": 162,
-   "end": 165,
+   "line": 173,
+   "end": 176,
    "sig": "class SemanticBody(BaseModel)",
    "doc": ""
   },
   {
    "name": "ScanResponse",
    "kind": "class",
-   "line": 168,
-   "end": 174,
+   "line": 179,
+   "end": 185,
    "sig": "class ScanResponse(BaseModel)",
    "doc": ""
   },
   {
    "name": "get_settings",
    "kind": "function",
-   "line": 183,
-   "end": 192,
+   "line": 194,
+   "end": 203,
    "sig": "def get_settings()",
    "doc": "Настройки без секретов (пароли маскируются)."
   },
   {
    "name": "put_settings",
    "kind": "function",
-   "line": 196,
-   "end": 211,
+   "line": 207,
+   "end": 222,
    "sig": "def put_settings(body)",
    "doc": ""
   },
   {
    "name": "test_storage_pg",
    "kind": "function",
-   "line": 215,
-   "end": 224,
+   "line": 226,
+   "end": 235,
    "sig": "def test_storage_pg(body)",
    "doc": ""
   },
   {
    "name": "test_ai",
    "kind": "function",
-   "line": 228,
-   "end": 242,
+   "line": 239,
+   "end": 253,
    "sig": "def test_ai(body)",
    "doc": "Реальная проверка ИИ: запрос к активной (или указанной) модели."
   },
   {
    "name": "ai_expand",
    "kind": "function",
-   "line": 246,
-   "end": 257,
+   "line": 257,
+   "end": 268,
    "sig": "def ai_expand(slug, body)",
    "doc": ""
   },
   {
    "name": "_project_or_404",
    "kind": "function",
-   "line": 265,
-   "end": 269,
+   "line": 276,
+   "end": 280,
    "sig": "def _project_or_404(slug)",
    "doc": ""
   },
   {
    "name": "_storage",
    "kind": "function",
-   "line": 272,
-   "end": 274,
+   "line": 283,
+   "end": 285,
    "sig": "def _storage(slug)",
    "doc": ""
   },
   {
    "name": "list_projects",
    "kind": "function",
-   "line": 278,
-   "end": 291,
+   "line": 289,
+   "end": 302,
    "sig": "def list_projects()",
    "doc": ""
   },
   {
    "name": "create_project",
    "kind": "function",
-   "line": 295,
-   "end": 301,
+   "line": 306,
+   "end": 312,
    "sig": "def create_project(body)",
    "doc": ""
   },
   {
    "name": "delete_project",
    "kind": "function",
-   "line": 305,
-   "end": 308,
+   "line": 316,
+   "end": 319,
    "sig": "def delete_project(slug)",
    "doc": ""
   },
   {
    "name": "project_config",
    "kind": "function",
-   "line": 312,
-   "end": 333,
+   "line": 323,
+   "end": 344,
    "sig": "def project_config(slug)",
    "doc": ""
   },
   {
    "name": "save_search_settings",
    "kind": "function",
-   "line": 337,
-   "end": 343,
+   "line": 348,
+   "end": 354,
    "sig": "def save_search_settings(slug, body)",
    "doc": ""
   },
   {
    "name": "save_keywords",
    "kind": "function",
-   "line": 347,
-   "end": 353,
+   "line": 358,
+   "end": 364,
    "sig": "def save_keywords(slug, body)",
    "doc": ""
   },
   {
    "name": "_scan_result_to_response",
    "kind": "function",
-   "line": 361,
-   "end": 382,
+   "line": 372,
+   "end": 393,
    "sig": "def _scan_result_to_response(scan)",
    "doc": ""
   },
   {
    "name": "code_scan",
    "kind": "function",
-   "line": 386,
-   "end": 397,
+   "line": 397,
+   "end": 408,
    "sig": "def code_scan(slug, body)",
    "doc": ""
   },
   {
    "name": "code_apply",
    "kind": "function",
-   "line": 401,
-   "end": 416,
+   "line": 412,
+   "end": 427,
    "sig": "def code_apply(slug, body)",
    "doc": ""
   },
   {
    "name": "code_restore",
    "kind": "function",
-   "line": 420,
-   "end": 432,
+   "line": 431,
+   "end": 443,
    "sig": "def code_restore(slug)",
    "doc": "Полное фрагментарное восстановление: повторный поиск обезличенных"
   },
   {
    "name": "ManualRuleBody",
    "kind": "class",
-   "line": 440,
-   "end": 447,
+   "line": 451,
+   "end": 458,
    "sig": "class ManualRuleBody(BaseModel)",
    "doc": "Одна правка: где искать, что найти и на что заменить."
   },
   {
    "name": "ManualPreviewBody",
    "kind": "class",
-   "line": 450,
-   "end": 451,
+   "line": 461,
+   "end": 462,
    "sig": "class ManualPreviewBody(BaseModel)",
    "doc": ""
   },
   {
    "name": "ManualApplyBody",
    "kind": "class",
-   "line": 454,
-   "end": 456,
+   "line": 465,
+   "end": 467,
    "sig": "class ManualApplyBody(BaseModel)",
    "doc": ""
   },
   {
    "name": "project_files",
    "kind": "function",
-   "line": 460,
-   "end": 468,
+   "line": 471,
+   "end": 479,
    "sig": "def project_files(slug, q, limit)",
    "doc": "Файлы проекта — подсказка для поля «Файл, каталог или маска»."
   },
   {
    "name": "manual_preview",
    "kind": "function",
-   "line": 472,
-   "end": 485,
+   "line": 483,
+   "end": 496,
    "sig": "def manual_preview(slug, body)",
    "doc": "Предпросмотр ручных правок: файлы, число замен, примеры строк, предупреждения."
   },
   {
    "name": "manual_apply",
    "kind": "function",
-   "line": 489,
-   "end": 505,
+   "line": 500,
+   "end": 516,
    "sig": "def manual_apply(slug, body)",
    "doc": "Применить правки показанного предпросмотра: файлы переписываются,"
   },
   {
    "name": "db_test",
    "kind": "function",
-   "line": 514,
-   "end": 530,
+   "line": 525,
+   "end": 541,
    "sig": "def db_test(slug, body)",
    "doc": ""
   },
   {
    "name": "db_scan",
    "kind": "function",
-   "line": 534,
-   "end": 572,
+   "line": 545,
+   "end": 583,
    "sig": "def db_scan(slug, body, keywords, mode, semantic)",
    "doc": ""
   },
   {
    "name": "db_apply",
    "kind": "function",
-   "line": 576,
-   "end": 598,
+   "line": 587,
+   "end": 609,
    "sig": "def db_apply(slug, body)",
    "doc": ""
   },
   {
    "name": "db_restore",
    "kind": "function",
-   "line": 602,
-   "end": 615,
+   "line": 613,
+   "end": 626,
    "sig": "def db_restore(slug, body)",
    "doc": ""
   },
   {
+   "name": "db_compare",
+   "kind": "function",
+   "line": 630,
+   "end": 644,
+   "sig": "def db_compare(slug, body)",
+   "doc": "Контроль изменений БД: сравнение схем оригинальной и изменённой баз."
+  },
+  {
    "name": "list_changes",
    "kind": "function",
-   "line": 624,
-   "end": 632,
+   "line": 653,
+   "end": 661,
    "sig": "def list_changes(slug, scope, status, limit, offset)",
    "doc": ""
   },
   {
    "name": "list_sessions",
    "kind": "function",
-   "line": 636,
-   "end": 641,
+   "line": 665,
+   "end": 670,
    "sig": "def list_sessions(slug)",
    "doc": ""
   },
   {
+   "name": "download_report",
+   "kind": "function",
+   "line": 674,
+   "end": 698,
+   "sig": "def download_report(slug)",
+   "doc": "Отчёт о расхождениях (журнал изменений) в формате DOCX:"
+  },
+  {
    "name": "delete_session",
    "kind": "function",
-   "line": 645,
-   "end": 656,
+   "line": 702,
+   "end": 713,
    "sig": "def delete_session(slug, session_id)",
    "doc": "Удалить итерацию вместе с записями журнала (только если все её"
   },
   {
    "name": "restore_code_change",
    "kind": "function",
-   "line": 665,
-   "end": 687,
+   "line": 722,
+   "end": 744,
    "sig": "def restore_code_change(slug, change_id)",
    "doc": "Отменить применённую замену в файле или повторить восстановленную."
   },
   {
    "name": "restore_db_change",
    "kind": "function",
-   "line": 691,
-   "end": 709,
+   "line": 748,
+   "end": 766,
    "sig": "def restore_db_change(slug, change_id, body)",
    "doc": "Отменить переименование одного объекта БД или повторить его."
   }
  ],
  "imports_raw": [
   "__future__",
+  "re",
   "uuid",
   "pathlib",
   "typing",
+  "urllib.parse",
   "fastapi",
+  "fastapi.responses",
   "pydantic",
   "..ai",
   "..engine.codebase",
+  "..engine.dbcompare",
   "..engine.keywords",
   "..engine.manual",
   "..engine.namer",
   "..engine.pgdb",
+  "..engine.report",
   "..settings",
   "..storage"
  ],

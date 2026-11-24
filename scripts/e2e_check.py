@@ -69,10 +69,10 @@ def main() -> int:
     print(f"проект: {slug}")
 
     # код: скан -> применение -> контроль -> восстановление
-    NPP_KW = "reactor, radiation, assembly, employee, dosimeter"
-    call("PUT", f"/api/projects/{slug}/keywords", {"keywords": NPP_KW})
+    DEMO_KW = "order, delivery, shipment, employee, bonus"
+    call("PUT", f"/api/projects/{slug}/keywords", {"keywords": DEMO_KW})
     scan = call("POST", f"/api/projects/{slug}/code/scan",
-                {"keywords": NPP_KW})
+                {"keywords": DEMO_KW})
     print(f"скан: {scan['files_scanned']} файлов, замен: {scan['total_replacements']}")
     assert scan["total_replacements"] > 30
     applied = call("POST", f"/api/projects/{slug}/code/apply",
@@ -83,7 +83,7 @@ def main() -> int:
     after = {p.relative_to(target).as_posix(): p.read_text(encoding="utf-8")
              for p in target.rglob("*") if p.is_file()}
     for path, content in after.items():
-        for kw in ("reactor", "radiation", "assembly", "employee", "dosimeter"):
+        for kw in ("order", "delivery", "shipment", "employee", "bonus"):
             assert kw not in content.lower(), f"{kw} остался в {path}"
     print("контроль: ключевые слова в коде отсутствуют ✔")
 
@@ -102,7 +102,7 @@ def main() -> int:
     test = call("POST", f"/api/projects/{slug}/db/test", conn)
     print(f"подключение БД: {test['database']} (PostgreSQL {test['version']}) ✔")
 
-    db_scan = call("POST", f"/api/projects/{slug}/db/scan?keywords={NPP_KW}", conn)
+    db_scan = call("POST", f"/api/projects/{slug}/db/scan?keywords={DEMO_KW}", conn)
     print(f"скан БД: объектов к переименованию {db_scan['total']}")
     assert db_scan["total"] >= 30
 
@@ -118,7 +118,7 @@ def main() -> int:
         cur.execute("SELECT n.nspname, c.relname FROM pg_class c "
                     "JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind='r'")
         names = " ".join(f"{s}.{t}" for s, t in cur.fetchall()).lower()
-        assert not any(k in names for k in ("reactor", "radiation", "assembly", "employee", "dosimeter")), names
+        assert not any(k in names for k in ("order", "delivery", "shipment", "employee", "bonus")), names
         cur.execute("SELECT n.nspname, c.relname FROM pg_class c "
                     "JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind='r' "
                     "AND c.relname LIKE 'tbl!_%' ESCAPE '!' AND n.nspname LIKE 'sch!_%' ESCAPE '!' "
@@ -135,8 +135,8 @@ def main() -> int:
                           user=PG_USER, password=PG_PASSWORD)
     pg.autocommit = True
     with pg.cursor() as cur:
-        cur.execute("SELECT count(*) FROM reactor_core.reactor_units")
-        print(f"контроль восстановления: reactor_core.reactor_units на месте, строк {cur.fetchone()[0]} ✔")
+        cur.execute("SELECT count(*) FROM order_core.order_units")
+        print(f"контроль восстановления: order_core.order_units на месте, строк {cur.fetchone()[0]} ✔")
     pg.close()
 
     shutil.rmtree(target, ignore_errors=True)

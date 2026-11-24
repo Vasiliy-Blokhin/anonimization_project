@@ -124,4 +124,4 @@ def fake_storage() -> FakeStorage:
     return FakeStorage()
 
 
-KEYWORDS = "reactor, personnel, dosimetry"
+KEYWORDS = "order, personnel, bonus"

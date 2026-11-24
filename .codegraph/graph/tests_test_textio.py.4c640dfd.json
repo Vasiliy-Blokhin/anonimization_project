@@ -1,9 +1,9 @@
 {
  "path": "tests/test_textio.py",
  "lang": "python",
- "hash": "d1126dc387697489d3befd174a668c1c1e78a215",
- "size": 1664,
- "tokens_est": 416,
+ "hash": "2b5a8828ef9b47d30b384bde33517b4bcb91bd41",
+ "size": 1654,
+ "tokens_est": 414,
  "symbols": [
   {
    "name": "test_utf8_plain",

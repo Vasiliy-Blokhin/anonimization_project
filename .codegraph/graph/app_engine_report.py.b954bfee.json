@@ -1,0 +1,106 @@
+{
+ "path": "app/engine/report.py",
+ "lang": "python",
+ "hash": "67b61f87213f88c191ce7410857a9be1f9b40518",
+ "size": 4836,
+ "tokens_est": 1209,
+ "symbols": [
+  {
+   "name": "KIND_LABELS",
+   "kind": "const",
+   "line": 15,
+   "end": 15,
+   "sig": "KIND_LABELS = {'identifier': 'идентификатор', 'string': 'строка', 'comment",
+   "doc": ""
+  },
+  {
+   "name": "MODE_LABELS",
+   "kind": "const",
+   "line": 29,
+   "end": 29,
+   "sig": "MODE_LABELS = {'apply': 'замены', 'restore': 'восстановление', 'manual': '",
+   "doc": ""
+  },
+  {
+   "name": "STATUS_LABELS",
+   "kind": "const",
+   "line": 30,
+   "end": 30,
+   "sig": "STATUS_LABELS = {'applied': 'применено', 'restored': 'восстановлено'}",
+   "doc": ""
+  },
+  {
+   "name": "SCOPE_ORDER",
+   "kind": "const",
+   "line": 32,
+   "end": 32,
+   "sig": "SCOPE_ORDER = ('code', 'db')",
+   "doc": ""
+  },
+  {
+   "name": "SCOPE_TITLES",
+   "kind": "const",
+   "line": 33,
+   "end": 33,
+   "sig": "SCOPE_TITLES = {'code': 'Часть 1. Кодовая база', 'db': 'Часть 2. База данны",
+   "doc": ""
+  },
+  {
+   "name": "_TABLE_HEADER",
+   "kind": "const",
+   "line": 36,
+   "end": 36,
+   "sig": "_TABLE_HEADER = ('Объект', 'Тип', 'Было', 'Стало', 'Кол-во', 'Статус', 'Дата",
+   "doc": ""
+  },
+  {
+   "name": "_fmt_dt",
+   "kind": "function",
+   "line": 39,
+   "end": 46,
+   "sig": "def _fmt_dt(value)",
+   "doc": "ISO-строка из журнала → «ДД.ММ.ГГГГ ЧЧ:ММ:СС»."
+  },
+  {
+   "name": "_cell_text",
+   "kind": "function",
+   "line": 49,
+   "end": 51,
+   "sig": "def _cell_text(value, empty)",
+   "doc": ""
+  },
+  {
+   "name": "_add_change_table",
+   "kind": "function",
+   "line": 54,
+   "end": 69,
+   "sig": "def _add_change_table(doc, items)",
+   "doc": "Таблица изменений одной итерации."
+  },
+  {
+   "name": "build_report",
+   "kind": "function",
+   "line": 72,
+   "end": 112,
+   "sig": "def build_report(project, sessions, changes)",
+   "doc": "Собрать документ Word по журналу проекта."
+  },
+  {
+   "name": "report_bytes",
+   "kind": "function",
+   "line": 115,
+   "end": 122,
+   "sig": "def report_bytes(project, sessions, changes)",
+   "doc": "Готовый файл .docx в виде байтов."
+  }
+ ],
+ "imports_raw": [
+  "__future__",
+  "datetime",
+  "typing",
+  "docx",
+  "io"
+ ],
+ "links": [],
+ "imports": []
+}

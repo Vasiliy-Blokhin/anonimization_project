@@ -1,9 +1,9 @@
 {
  "path": "scripts/create_test_db.py",
  "lang": "python",
- "hash": "d38a8ff7dba8763ebce95a26a7353d7d51570d79",
- "size": 3346,
- "tokens_est": 837,
+ "hash": "944aa643eca08ae41fdd28bff4c950688c7241af",
+ "size": 3296,
+ "tokens_est": 824,
  "symbols": [
   {
    "name": "SCHEMA_SQL",
@@ -18,7 +18,7 @@
    "kind": "const",
    "line": 22,
    "end": 22,
-   "sig": "TRIGGER_SQL = \"\\nCREATE OR REPLACE FUNCTION reactor_core.log_assembly_chan",
+   "sig": "TRIGGER_SQL = \"\\nCREATE OR REPLACE FUNCTION order_core.log_item_change()\\n",
    "doc": ""
   },
   {

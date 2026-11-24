@@ -46,7 +46,7 @@ class KeywordSet:
                 else _PHRASE_JOIN_SEP
             alts.append((len(ph), join.join(re.escape(p) for p in parts)))
         # длинные термины первыми: в каждой позиции побеждает самый длинный
-        # (reactor core > reactor, reactor > react)
+        # (customer area > customer, customer > custom)
         alts.sort(key=lambda a: a[0], reverse=True)
         self._rx = re.compile("|".join(rx for _, rx in alts) or r"(?!x)x", re.IGNORECASE)
         plain = [re.escape(w) for w in self.words]

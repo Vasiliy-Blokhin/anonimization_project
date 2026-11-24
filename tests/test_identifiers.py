@@ -50,16 +50,16 @@ def test_no_overlap_spans():
 
 
 def test_extract_cyrillic_identifiers():
-    code = 'реактор_блока = "SELECT имя FROM реакторы"  # комментарий реактор\n'
+    code = 'заказ_клиента = "SELECT имя FROM заказы"  # комментарий заказ\n'
     occ = extract_occurrences(code, "py")
     idents = {o.text for o in occ if o.kind == "identifier"}
-    assert "реактор_блока" in idents
-    assert "реакторы" not in idents and "имя" not in idents  # внутри строки
+    assert "заказ_клиента" in idents
+    assert "заказы" not in idents and "имя" not in idents  # внутри строки
     for o in occ:
         if o.kind == "identifier":
             assert code[o.start:o.end] == o.text
 
 
 def test_endpoints_cyrillic():
-    hits = find_endpoints('"/api/реакторы/{id}"')
-    assert hits and "реакторы" in hits[0][2]
+    hits = find_endpoints('"/api/заказы/{id}"')
+    assert hits and "заказы" in hits[0][2]

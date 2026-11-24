@@ -1,9 +1,9 @@
 {
  "path": "tests/test_namer.py",
  "lang": "python",
- "hash": "f801babf2151908d87994e102a3baa24d31bc94e",
- "size": 4369,
- "tokens_est": 1093,
+ "hash": "5de9256de12de306d47bb5ff6f300fc0c6d38b42",
+ "size": 4349,
+ "tokens_est": 1088,
  "symbols": [
   {
    "name": "KW",

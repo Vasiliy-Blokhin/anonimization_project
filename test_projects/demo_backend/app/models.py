@@ -3,11 +3,11 @@ from datetime import date
 
 
 class D1UnitModel(BaseModel):
-    """Модель реакторного блока с параметрами мощности."""
+    """Модель заказа с параметрами суммы."""
     d8_id: int
     d4_name: str
     d5_type: str
-    thermal_power_mwt: float
+    order_amount: float
     commissioning_date: date
 
     class Config:
@@ -15,7 +15,7 @@ class D1UnitModel(BaseModel):
 
 
 class PersonnelModel(BaseModel):
-    """Модель персонала АЭС: ФИО, должность, подразделение."""
+    """Модель персонала магазина: ФИО, должность, подразделение."""
     personnel_id: int
     full_name: str
     position: str
@@ -26,11 +26,11 @@ class PersonnelModel(BaseModel):
         orm_mode = True
 
 
-class DosimetryRecordModel(BaseModel):
-    """Дозиметрическая запись персонала (мЗв) в точке контроля."""
-    dosimetry_id: int
+class BonusRecordModel(BaseModel):
+    """Запись о бонусе персонала (руб.) в точке учёта."""
+    bonus_id: int
     personnel_id: int
-    dose_msv: float
+    bonus_rub: float
     measurement_date: date
     control_point: str
 
