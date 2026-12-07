@@ -107,10 +107,11 @@ def _mask_runs(ident: str, keywords) -> list[tuple[int, int]]:
     segments = split_segments(ident)
     lows = [text.lower() for text, _, _ in segments]
     # короткие слова и фразы с ними ищутся только по целым сегментам
-    # (customerId, customer_id) — внутри слов они неразличимы
+    # (customerId, customer_id) — внутри слов они неразличимы; в упрощённом
+    # режиме прямое соответствие сегмента слову — для всех длин
     words = set(keywords.words)
     for (_, start, end), low in zip(segments, lows):
-        if len(low) < keywords.min_fragment and low in words:
+        if low in words and (keywords.simple or len(low) < keywords.min_fragment):
             hits.add((start, end))
     for phrase in keywords.phrases:
         parts = phrase.split(" ")
@@ -221,13 +222,17 @@ class NeutralNamer:
 
         Слово находится и целиком, и вложенным в более длинное слово —
         заменяется только совпавший фрагмент («Заказчика» -> «[MASK_1]а»).
+        Кэш ключ — нижний регистр: варианты по регистру («Б» и «б»)
+        получают одинаковый результат; кэшированный no-op (результат
+        равен ключу) означает отсутствие вхождений — такой вариант
+        возвращается без изменений, а не чужой маской.
         """
         key = text.lower()
         memo = len(key) == len(text)
         with self._lock:
             cached = self._mask_memo.get(key) if memo else None
         if cached is not None:
-            return cached
+            return text if cached == key else cached
         out = keywords.substitute(text, self._mask_token)
         if memo:
             with self._lock:

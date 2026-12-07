@@ -1,0 +1,8 @@
+[1207/204848.142:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: Не удается найти указанный файл. (0x2)
+[1207/204848.163:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: Не удается найти указанный файл. (0x2)
+[1207/204848.178:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: Не удается найти указанный файл. (0x2)
+[1207/204848.198:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: Не удается найти указанный файл. (0x2)
+[1207/204848.226:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: Не удается найти указанный файл. (0x2)
+[1207/204848.660:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:867] not connected
+[1207/204848.664:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:867] not connected
+[1207/204848.672:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:867] not connected

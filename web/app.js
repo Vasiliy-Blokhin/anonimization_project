@@ -82,13 +82,20 @@ async function loadProjects() {
   refreshAvailability();
 }
 
+function excludeChips(p, i) {
+  const dirs = p.exclude_dirs || [];
+  if (!dirs.length) return '<span class="hint">нет — сканируются все каталоги проекта</span>';
+  return dirs.map((d, idx) =>
+    `<span class="exc-chip">${esc(d)}<button class="exc-x" title="вернуть в поиск" onclick="removeExcludeDir('${p.slug}', ${i}, ${idx})">✕</button></span>`).join("");
+}
+
 function renderProjectList() {
   const box = $("projectList");
   if (!state.projects.length) {
     box.innerHTML = '<p class="hint">Проектов пока нет — создайте первый.</p>';
     return;
   }
-  box.innerHTML = state.projects.map((p) => `
+  box.innerHTML = state.projects.map((p, i) => `
     <div class="project-item">
       <div>
         <div class="name">${esc(p.name)}</div>
@@ -100,13 +107,99 @@ function renderProjectList() {
         <button class="link-btn" onclick="selectProject('${p.slug}')">открыть</button>
         <button class="link-btn danger" onclick="deleteProject('${p.slug}')">удалить</button>
       </div>
+      <div class="exclude-box">
+        <div class="exclude-title">
+          <label class="check" style="margin:0">
+            <input type="checkbox" ${p.use_gitignore === false ? "" : "checked"}
+              onchange="toggleGitignore('${p.slug}', ${i}, this.checked)">
+            <span>Учитывать .gitignore<small>выкл — сканируются все каталоги, кроме исключённых ниже и служебных</small></span>
+          </label>
+        </div>
+        <div class="exclude-title">Исключённые из поиска каталоги
+          <small class="hint">имя — на любом уровне; путь с «/» — от корня проекта; всё внутри исключается</small>
+        </div>
+        <div class="exclude-list">${excludeChips(p, i)}</div>
+        <div class="row exclude-add">
+          <input id="excInput${i}" class="mono" placeholder="например: src/generated или vendor">
+          <button class="btn" onclick="addExcludeDir('${p.slug}', ${i})">Исключить</button>
+        </div>
+      </div>
     </div>`).join("");
+}
+
+async function _saveExcludeDirs(slug, dirs, useGitignore) {
+  const p = state.projects.find((x) => x.slug === slug);
+  // галочка не должна слетать при обновлении списка чипов
+  const gi = useGitignore === undefined
+    ? (p.use_gitignore !== false) : useGitignore;
+  const res = await api(`/api/projects/${slug}/exclude-dirs`, {
+    method: "PUT", body: JSON.stringify({ dirs, use_gitignore: gi }),
+  });
+  if (p) {
+    p.exclude_dirs = res.dirs;
+    p.use_gitignore = res.use_gitignore;
+  }
+  renderProjectList();
+}
+
+window.toggleGitignore = async (slug, i, checked) => {
+  const p = state.projects.find((x) => x.slug === slug);
+  try {
+    await _saveExcludeDirs(slug, p.exclude_dirs || [], checked);
+    toast(checked ? ".gitignore учитывается при поиске"
+      : ".gitignore игнорируется — сканируются все каталоги");
+  } catch (e) {
+    toast(e.message, true);
+    renderProjectList();   // вернуть галочку, если не сохранилось
+  }
+};
+
+window.addExcludeDir = async (slug, i) => {
+  const inp = $("excInput" + i);
+  const val = (inp.value || "").trim().replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  if (!val) return toast("Укажите каталог", true);
+  const p = state.projects.find((x) => x.slug === slug);
+  const dirs = [...(p.exclude_dirs || [])];
+  if (dirs.some((d) => d.toLowerCase() === val.toLowerCase())) {
+    return toast("Каталог уже исключён", true);
+  }
+  dirs.push(val);
+  try {
+    await _saveExcludeDirs(slug, dirs);
+    toast(`Каталог «${val}» исключён из поиска`);
+  } catch (e) { toast(e.message, true); }
+};
+
+window.removeExcludeDir = async (slug, i, idx) => {
+  const p = state.projects.find((x) => x.slug === slug);
+  const dirs = [...(p.exclude_dirs || [])];
+  const removed = dirs.splice(idx, 1)[0] || "";
+  try {
+    await _saveExcludeDirs(slug, dirs);
+    toast(`Каталог «${removed}» снова в поиске`);
+  } catch (e) { toast(e.message, true); }
+};
+
+// результаты сканирования относятся к проекту — при переключении
+// сбрасываем план, статистику и планы БД (иначе показывается старое)
+function resetScanResults() {
+  state.planId = null;
+  state.dbPlanReady = false;
+  $("btnCodeApply").disabled = true;
+  $("btnDbApply").disabled = true;
+  $("planBadge").textContent = "";
+  $("codeStats").innerHTML = "";
+  $("planList").innerHTML = '<p class="hint">Выполните сканирование, чтобы увидеть план замен.</p>';
+  $("dbPlan").innerHTML = '<p class="hint">Выполните сканирование, чтобы увидеть план.</p>';
+  $("diffSummary").textContent = "";
+  $("diffResult").innerHTML = '<p class="hint">Укажите подключения к обеим базам и нажмите «Сравнить».</p>';
 }
 
 window.selectProject = (slug) => {
   state.activeSlug = slug;
   localStorage.setItem("activeProject", slug);
   $("projectSelect").value = slug;
+  resetScanResults();
   loadConfig().then(refreshAvailability);
   loadJournal();
   resetManualTab();
@@ -139,6 +232,7 @@ async function loadConfig() {
     $("optCheckDocstrings").checked = cfg.check_docstrings !== false;
     $("optRemoveComments").checked = cfg.remove_comments === true;
     $("optRemoveDocstrings").checked = cfg.remove_docstrings === true;
+    $("optSimpleSearch").checked = cfg.simple_search === true;
     if (cfg.ai_term_count) $("aiTermCount").value = cfg.ai_term_count;
     state.dbOk = cfg.db_ok === true;
   } catch (e) { /* проект мог быть удалён */ }
@@ -158,6 +252,7 @@ function searchSettingsBody() {
     check_docstrings: $("optCheckDocstrings").checked,
     remove_comments: $("optRemoveComments").checked,
     remove_docstrings: $("optRemoveDocstrings").checked,
+    simple_search: $("optSimpleSearch").checked,
     ai_term_count: Math.max(1, Math.min(parseInt($("aiTermCount").value, 10) || 10, 100)),
   };
 }
@@ -249,11 +344,36 @@ $("btnExpand").onclick = async () => {
 
 $("btnCodeScan").onclick = async () => {
   if (!state.activeSlug) return toast("Сначала создайте проект", true);
+  const slug = state.activeSlug;
+  const btn = $("btnCodeScan");
+  btn.disabled = true;
+  // прогресс-бар: опрос хода сканирования, пока работает запрос скана
+  const box = $("scanProgress");
+  const fill = $("scanProgressBar");
+  const label = $("scanProgressText");
+  box.style.display = "";
+  fill.style.width = "0%";
+  const poll = setInterval(async () => {
+    try {
+      const p = await api(`/api/projects/${slug}/code/scan-progress`);
+      if (p.stage === "ai") {
+        fill.style.width = "100%";
+        fill.classList.add("indeterminate");
+        label.textContent = "ИИ подбирает термины по смысловому описанию…";
+      } else if (p.stage === "scan") {
+        fill.classList.remove("indeterminate");
+        fill.style.width = p.total ? Math.round((p.done / p.total) * 100) + "%" : "0%";
+        label.textContent =
+          `Файлов: ${p.done} из ${p.total} · с заменами: ${p.files_matched} · замен: ${p.replacements}`
+          + (p.current ? ` · ${p.current}` : "");
+      }
+    } catch (e) { /* прогресс недоступен — скан всё равно идёт */ }
+  }, 500);
   try {
-    await api(`/api/projects/${state.activeSlug}/search-settings`, {
+    await api(`/api/projects/${slug}/search-settings`, {
       method: "PUT", body: JSON.stringify(searchSettingsBody()),
     });
-    const data = await api(`/api/projects/${state.activeSlug}/code/scan`, {
+    const data = await api(`/api/projects/${slug}/code/scan`, {
       method: "POST", body: JSON.stringify({ ...searchSettingsBody(), label: "" }),
     });
     state.planId = data.plan_id;
@@ -265,7 +385,12 @@ $("btnCodeScan").onclick = async () => {
     $("planBadge").textContent = data.total_replacements;
     renderPlan(data.files);
     if (!data.total_replacements) toast("Ключевые слова не найдены в кодовой базе");
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(e.message, true); } finally {
+    clearInterval(poll);
+    fill.classList.remove("indeterminate");
+    box.style.display = "none";
+    btn.disabled = false;
+  }
 };
 
 const KIND_LABELS_CODE = {

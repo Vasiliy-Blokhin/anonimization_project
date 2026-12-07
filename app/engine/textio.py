@@ -54,16 +54,28 @@ def _detect(data: bytes) -> TextSource:
 
 
 def decode(data: bytes) -> tuple[str, TextSource]:
-    """Байты файла → (текст с «\\n», параметры исходного файла)."""
+    """Байты файла → (текст как есть, параметры исходного файла).
+
+    Переводы строк не нормализуются: офсеты лексера и планов корректны и
+    на CRLF, а при записи точный режим (newline='') воспроизводит файл
+    байт-в-байт. Доминирующий стиль (для режима слияния) считается здесь
+    же и хранится в TextSource.
+    """
     source = _detect(data)
     text = data[len(source.bom):].decode(source.encoding)
-    # доминирующий стиль переносов воспроизводится при записи
     crlf = text.count("\r\n")
     newline = "\r\n" if crlf > text.count("\n") - crlf else "\n"
-    return text.replace("\r\n", "\n"), TextSource(source.encoding, source.bom, newline)
+    return text, TextSource(source.encoding, source.bom, newline)
 
 
 def encode(text: str, source: TextSource) -> bytes:
+    # Точный режим: текст движка — исходные байты файла (без нормализации
+    # переносов), поэтому при наличии «\r» он записывается как есть.
+    # Доминирующий стиль применяется только к тексту, собранному из частей
+    # без переносов (вставки строк восстановления) — «\n» в нём означает
+    # «перевод строки файла», и он переводится в стиль оригинала.
+    if "\r" in text or not source.newline:
+        return source.bom + text.encode(source.encoding)
     return source.bom + text.replace("\n", source.newline).encode(source.encoding)
 
 
@@ -73,3 +85,28 @@ def read(path: Path) -> tuple[str, TextSource]:
 
 def write(path: Path, text: str, source: TextSource) -> None:
     path.write_bytes(encode(text, source))
+
+
+# сериализация TextSource для журнала: кодировка/BOM/переносы не теряются,
+# и восстановление записывает файл в исходной кодировке, а не в
+# пере-детектированной (после обезличивания в cp1251-файле может не
+# остаться кириллицы — детектор сказал бы utf-8)
+import json as _json
+
+
+def serialize_source(source: TextSource) -> str:
+    """TextSource → JSON-строка для хранения в журнале."""
+    return _json.dumps({"encoding": source.encoding,
+                        "bom": source.bom.hex(),
+                        "newline": source.newline})
+
+
+def deserialize_source(data: str) -> TextSource | None:
+    """JSON-строка журнала → TextSource; None — нет данных или формат чужой."""
+    try:
+        raw = _json.loads(data)
+        return TextSource(encoding=raw["encoding"],
+                          bom=bytes.fromhex(raw["bom"]),
+                          newline=raw["newline"])
+    except (ValueError, KeyError, TypeError):
+        return None

@@ -176,7 +176,8 @@ def test_apply_idempotent_offsets(sample_repo):
     engine = CodebaseEngine(sample_repo, KW, NeutralNamer())
     scan = engine.build_plan()
     plan = scan.plans[0]
-    content = (sample_repo / plan.path).read_text(encoding="utf-8")
+    with open(sample_repo / plan.path, encoding="utf-8", newline="") as fh:
+        content = fh.read()
     out = CodebaseEngine.apply_plan_to_content(content, plan)
     assert len(out) != len(content)
 
@@ -196,9 +197,11 @@ CYR_SRC = (
 
 
 def _applied(root, scan, path):
-    """Текст файла после применения плана — офсеты плана построены по тексту с «\\n»."""
+    """Текст файла после применения плана — офсеты построены по точному
+    содержимому файла (переносы не нормализуются, читаем raw)."""
     plan = next(p for p in scan.plans if p.path == path)
-    text = (root / path).read_text(encoding="utf-8")
+    with open(root / path, encoding="utf-8", newline="") as fh:
+        text = fh.read()
     return CodebaseEngine.apply_plan_to_content(text, plan), plan
 
 

@@ -91,8 +91,15 @@ class FakeStorage:
         self.backups: list[tuple[str, str]] = []
         self._next = 0
 
-    def save_file_backup(self, path: str, content: str, session_id: int) -> None:
-        self.backups.append((path, content))
+    def save_file_backup(self, path: str, content: str, session_id: int,
+                         encoding: str = "") -> None:
+        self.backups.append((path, content, encoding))
+
+    def get_file_backup_source(self, path: str) -> str:
+        for p, _, enc in reversed(self.backups):
+            if p == path:
+                return enc
+        return ""
 
     def add_change(self, *, session_id: int, scope: str, path: str, kind: str,
                    original: str, replaced: str, line: int | None = None,

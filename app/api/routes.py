@@ -1,7 +1,9 @@
 """REST API сервиса обезличивания."""
 from __future__ import annotations
 
+import logging
 import re
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -24,8 +26,15 @@ from ..storage import ProjectManager, StorageError
 
 router = APIRouter(prefix="/api")
 
+# Лог работ сервиса: операции с временем, длительностью и ошибками
+# (файл storage/logs/service.log, см. logging_setup)
+log = logging.getLogger("anon.service")
+
 # Кэш планов сканирования (односеансовый контур — одна копия сервиса)
 _plan_cache: dict[str, ScanResult] = {}
+
+# Ход сканирования по проекту — для прогресс-бара (ключ — слаг проекта)
+_scan_progress: dict[str, dict] = {}
 
 # Кэш предпросмотров ручных правок: применение — только по показанному плану
 _manual_cache: dict[str, ManualPlan] = {}
@@ -66,8 +75,9 @@ def _resolve_keywords(body: SearchSettingsBody, storage) -> KeywordSet:
     mode = body.search_mode if body.search_mode in SEARCH_MODES else "keywords"
     keywords_text = body.keywords.strip() or storage.get_meta("keywords", "")
     semantic = body.semantic.strip() or storage.get_meta("semantic_prompt", "")
+    simple = body.simple_search
     if mode == "keywords":
-        kw = KeywordSet.parse(keywords_text)
+        kw = KeywordSet.parse(keywords_text, simple=simple)
         if not kw:
             raise HTTPException(400, "Список ключевых слов пуст")
         return kw
@@ -89,7 +99,8 @@ def _resolve_keywords(body: SearchSettingsBody, storage) -> KeywordSet:
         raise HTTPException(400, f"ИИ недоступен: {exc}") from exc
     if not terms:
         raise HTTPException(400, "ИИ не предложил терминов — уточните описание")
-    return KeywordSet.parse(existing + terms) if mode == "full" else KeywordSet.parse(terms)
+    return (KeywordSet.parse(existing + terms, simple=simple) if mode == "full"
+            else KeywordSet.parse(terms, simple=simple))
 
 
 def _scan_options(body: SearchSettingsBody) -> ScanOptions:
@@ -109,6 +120,7 @@ def _save_search_settings(storage, body: SearchSettingsBody) -> None:
     storage.set_meta("check_docstrings", "1" if body.check_docstrings else "0")
     storage.set_meta("remove_comments", "1" if body.remove_comments else "0")
     storage.set_meta("remove_docstrings", "1" if body.remove_docstrings else "0")
+    storage.set_meta("simple_search", "1" if body.simple_search else "0")
     storage.set_meta("ai_term_count", str(max(1, min(int(body.ai_term_count), 100))))
 
 
@@ -128,7 +140,7 @@ class KeywordsBody(BaseModel):
 
 class SearchSettingsBody(BaseModel):
     """Параметры поиска: ключевые слова, режим, смысловое описание, опции
-    комментариев и докстрингов."""
+    комментариев и докстрингов, упрощённый поиск (прямое соответствие)."""
     keywords: str = ""
     search_mode: str = "keywords"        # keywords | semantic | full
     semantic: str = ""
@@ -136,7 +148,8 @@ class SearchSettingsBody(BaseModel):
     check_docstrings: bool = True
     remove_comments: bool = False
     remove_docstrings: bool = False
-    ai_term_count: int = 10              # сколько терминов предложит ИИ (1–100)
+    simple_search: bool = False           # упрощённый поиск: только прямое соответствие
+    ai_term_count: int = 10               # сколько терминов предложит ИИ (1–100)
 
 
 class ScanBody(SearchSettingsBody):
@@ -280,6 +293,17 @@ def _project_or_404(slug: str) -> dict:
     return project
 
 
+def _exclude_dirs_of(storage) -> list[str]:
+    """Исключённые из поиска каталоги проекта (мета проекта, «\n»-разделитель)."""
+    raw = storage.get_meta("exclude_dirs", "")
+    return [d for d in re.split(r"[\n;]+", raw) if d.strip()]
+
+
+def _use_gitignore_of(storage) -> bool:
+    """Учитывать ли .gitignore проекта при поиске (по умолчанию — да)."""
+    return storage.get_meta("use_gitignore", "1") != "0"
+
+
 def _storage(slug: str):
     _project_or_404(slug)
     return get_manager().storage_for(slug)
@@ -296,6 +320,8 @@ def list_projects() -> dict:
             p["dbname"] = p.get("dbname", "")
             p["active_changes_code"] = storage.count_changes(scope="code", status="applied")
             p["active_changes_db"] = storage.count_changes(scope="db", status="applied")
+            p["exclude_dirs"] = _exclude_dirs_of(storage)
+            p["use_gitignore"] = _use_gitignore_of(storage)
             storage.close()
         except Exception:  # noqa: BLE001
             p["changes_total"] = -1
@@ -305,17 +331,20 @@ def list_projects() -> dict:
 @router.post("/projects")
 def create_project(body: ProjectCreate) -> dict:
     try:
-        return get_manager().create_project(body.name, body.root_dir)
+        project = get_manager().create_project(body.name, body.root_dir)
     except StorageError as exc:
         raise HTTPException(400, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+    log.info("проект создан: %s, корень=%s", project["slug"], project["root_dir"])
+    return project
 
 
 @router.delete("/projects/{slug}")
 def delete_project(slug: str) -> dict:
     if not get_manager().delete_project(slug):
         raise HTTPException(404, "Проект не найден")
+    log.info("проект удалён: %s", slug)
     return {"deleted": slug}
 
 
@@ -333,7 +362,10 @@ def project_config(slug: str) -> dict:
             "check_docstrings": storage.get_meta("check_docstrings", "1") == "1",
             "remove_comments": storage.get_meta("remove_comments", "0") == "1",
             "remove_docstrings": storage.get_meta("remove_docstrings", "0") == "1",
+            "simple_search": storage.get_meta("simple_search", "0") == "1",
             "ai_term_count": int(storage.get_meta("ai_term_count", "10")),
+            "exclude_dirs": _exclude_dirs_of(storage),
+            "use_gitignore": _use_gitignore_of(storage),
             "db_host": storage.get_meta("db_host", "localhost"),
             "db_port": int(storage.get_meta("db_port", "5432")),
             "db_name": storage.get_meta("db_name", "postgres"),
@@ -360,6 +392,37 @@ def save_keywords(slug: str, body: KeywordsBody) -> dict:
     try:
         storage.set_meta("keywords", body.keywords)
         return {"saved": True}
+    finally:
+        storage.close()
+
+
+class ExcludeDirsBody(BaseModel):
+    """Исключаемые из поиска каталоги: имя — на любом уровне,
+    путь с «/» — от корня проекта; всё внутри исключается целиком."""
+    dirs: list[str]
+    use_gitignore: bool = True          # учитывать ли .gitignore проекта
+
+
+@router.put("/projects/{slug}/exclude-dirs")
+def save_exclude_dirs(slug: str, body: ExcludeDirsBody) -> dict:
+    """Сохранить список исключённых каталогов и режим учёта .gitignore."""
+    storage = _storage(slug)
+    try:
+        clean: list[str] = []
+        seen: set[str] = set()
+        for d in body.dirs:
+            norm = d.strip().replace("\\", "/").strip("/")
+            low = norm.lower()
+            if not norm or ".." in norm.split("/") or low in seen:
+                continue
+            seen.add(low)
+            clean.append(norm)
+        storage.set_meta("exclude_dirs", "\n".join(clean))
+        storage.set_meta("use_gitignore", "1" if body.use_gitignore else "0")
+        log.info("исключённые каталоги: проект=%s, список=%s, gitignore=%s",
+                 slug, clean, body.use_gitignore)
+        return {"saved": True, "dirs": clean,
+                "use_gitignore": body.use_gitignore}
     finally:
         storage.close()
 
@@ -399,13 +462,45 @@ def code_scan(slug: str, body: ScanBody) -> ScanResponse:
     storage = _storage(slug)
     try:
         _save_search_settings(storage, body)
+        # режимы «по смыслу»/«полноценный» сначала спрашивают ИИ — это
+        # может занять минуты, прогресс-бар показывает этап
+        _scan_progress[slug] = {"stage": "ai", "done": 0, "total": 0, "current": "",
+                               "files_matched": 0, "replacements": 0}
         keywords = _resolve_keywords(body, storage)
+        exclude_dirs = _exclude_dirs_of(storage)
+        use_gitignore = _use_gitignore_of(storage)
     finally:
         storage.close()
     engine = CodebaseEngine(project["root_dir"], keywords, NeutralNamer(),
-                            _scan_options(body))
-    scan = engine.build_plan()
+                            _scan_options(body), exclude_dirs=exclude_dirs,
+                            use_gitignore=use_gitignore)
+    started = time.monotonic()
+    log.info("скан кода: проект=%s, режим=%s, упрощённый=%s, терминов=%d, корень=%s",
+             slug, body.search_mode, body.simple_search,
+             len(keywords.words) + len(keywords.phrases), project["root_dir"])
+
+    def _progress(done: int, total: int, current: str,
+                  files_matched: int, replacements: int) -> None:
+        _scan_progress[slug] = {"stage": "scan", "done": done, "total": total,
+                               "current": current, "files_matched": files_matched,
+                               "replacements": replacements}
+
+    scan = engine.build_plan(progress=_progress)
+    elapsed = time.monotonic() - started
+    _scan_progress[slug] = {"stage": "done", "done": scan.files_scanned,
+                           "total": scan.files_scanned, "current": "",
+                           "files_matched": scan.files_matched,
+                           "replacements": scan.total_replacements}
+    log.info("скан кода: проект=%s, готово за %.1f с: файлов=%d, с заменами=%d, замен=%d",
+             slug, elapsed, scan.files_scanned, scan.files_matched,
+             scan.total_replacements)
     return _scan_result_to_response(scan)
+
+
+@router.get("/projects/{slug}/code/scan-progress")
+def code_scan_progress(slug: str) -> dict:
+    """Ход текущего сканирования проекта — для прогресс-бара."""
+    return _scan_progress.get(slug, {"stage": "idle"})
 
 
 @router.post("/projects/{slug}/code/apply")
@@ -420,8 +515,14 @@ def code_apply(slug: str, body: ScanBody) -> dict:
         session_id = storage.create_session("code", "apply", body.label)
         engine = CodebaseEngine(scan.root, KeywordSet.parse("placeholder"))
         engine.namer = NeutralNamer()  # замены уже посчитаны в плане
+        started = time.monotonic()
         result = engine.apply(scan, storage, session_id)
         storage.finish_session(session_id, "done" if not result["errors"] else "error", result)
+        log.info("применение код: проект=%s, итерация=%d, за %.1f с: файлов=%d, замен=%d, ошибок=%d",
+                 slug, session_id, time.monotonic() - started, result["applied_files"],
+                 result["applied_replacements"], len(result["errors"]))
+        if result["errors"]:
+            log.error("применение код: проект=%s, ошибки: %s", slug, result["errors"][:10])
         return {"session_id": session_id, **result}
     finally:
         storage.close()
@@ -436,8 +537,14 @@ def code_restore(slug: str) -> dict:
     try:
         session_id = storage.create_session("code", "restore")
         engine = CodebaseEngine(project["root_dir"], KeywordSet.parse("placeholder"))
+        started = time.monotonic()
         result = engine.restore_all(storage)
         storage.finish_session(session_id, "done" if not result["errors"] else "error", result)
+        log.info("восстановление код: проект=%s, итерация=%d, за %.1f с: файлов=%d, замен=%d",
+                 slug, session_id, time.monotonic() - started,
+                 result["restored_files"], result["restored_changes"])
+        if result["errors"]:
+            log.error("восстановление код: проект=%s, ошибки: %s", slug, result["errors"][:10])
         return {"session_id": session_id, **result}
     finally:
         storage.close()
@@ -471,7 +578,14 @@ class ManualApplyBody(BaseModel):
 def project_files(slug: str, q: str = "", limit: int = 1000) -> dict:
     """Файлы проекта — подсказка для поля «Файл, каталог или маска»."""
     project = _project_or_404(slug)
-    files = ManualEngine(project["root_dir"]).project_files()
+    storage = _storage(slug)
+    try:
+        exclude_dirs = _exclude_dirs_of(storage)
+        use_gitignore = _use_gitignore_of(storage)
+    finally:
+        storage.close()
+    files = ManualEngine(project["root_dir"], exclude_dirs=exclude_dirs,
+                         use_gitignore=use_gitignore).project_files()
     if q:
         needle = q.lower()
         files = [f for f in files if needle in f.lower()]
@@ -485,13 +599,23 @@ def manual_preview(slug: str, body: ManualPreviewBody) -> dict:
     project = _project_or_404(slug)
     if not body.rules:
         raise HTTPException(400, "Список правок пуст")
+    storage = _storage(slug)
     try:
-        plan = ManualEngine(project["root_dir"]).build_plan(
+        exclude_dirs = _exclude_dirs_of(storage)
+        use_gitignore = _use_gitignore_of(storage)
+    finally:
+        storage.close()
+    try:
+        plan = ManualEngine(project["root_dir"],
+                            exclude_dirs=exclude_dirs,
+                            use_gitignore=use_gitignore).build_plan(
             [ManualRule(**rule.dict()) for rule in body.rules])
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     preview_id = uuid.uuid4().hex[:12]
     _manual_cache[preview_id] = plan
+    log.info("предпросмотр правок: проект=%s, правил=%d, файлов=%d, замен=%d, ошибок=%d",
+             slug, len(body.rules), len(plan.files), plan.total, len(plan.errors))
     return {"preview_id": preview_id, "root": plan.root, "total": plan.total,
             "files": [f.to_dict() for f in plan.files], "errors": plan.errors}
 
@@ -511,6 +635,11 @@ def manual_apply(slug: str, body: ManualApplyBody) -> dict:
         session_id = storage.create_session("code", "manual", body.label)
         result = ManualEngine(plan.root).apply(plan, storage, session_id)
         storage.finish_session(session_id, "done" if not result["errors"] else "error", result)
+        log.info("ручные правки: проект=%s, итерация=%d: файлов=%d, строк=%d, ошибок=%d",
+                 slug, session_id, result["applied_files"],
+                 result["applied_replacements"], len(result["errors"]))
+        if result["errors"]:
+            log.error("ручные правки: проект=%s, ошибки: %s", slug, result["errors"][:10])
         return {"session_id": session_id, **result}
     finally:
         storage.close()
@@ -551,12 +680,14 @@ def db_scan(slug: str, body: DbConnectionBody, keywords: str = "",
             settings = SearchSettingsBody(
                 keywords=storage.get_meta("keywords", ""),
                 search_mode=mode or "keywords",
-                semantic=semantic)
+                semantic=semantic,
+                simple_search=storage.get_meta("simple_search", "0") == "1")
         else:
             settings = SearchSettingsBody(
                 keywords=storage.get_meta("keywords", ""),
                 search_mode=storage.get_meta("search_mode", "keywords"),
                 semantic=storage.get_meta("semantic_prompt", ""),
+                simple_search=storage.get_meta("simple_search", "0") == "1",
                 ai_term_count=int(storage.get_meta("ai_term_count", "10")))
         keywords_set = _resolve_keywords(settings, storage)
         storage.set_meta("db_host", body.host)
@@ -570,7 +701,10 @@ def db_scan(slug: str, body: DbConnectionBody, keywords: str = "",
         with engine.connect() as conn:
             plan = engine.build_plan(conn)
     except PgError as exc:
+        log.error("скан БД: проект=%s, база=%s, ошибка: %s", slug, body.dbname, exc)
         raise HTTPException(400, str(exc)) from exc
+    log.info("скан БД: проект=%s, база=%s, упрощённый=%s, объектов к переименованию=%d",
+             slug, body.dbname, settings.simple_search, len(plan.objects))
     groups: dict[str, list[dict[str, Any]]] = {}
     for o in plan.objects:
         groups.setdefault(o.kind, []).append({
@@ -591,6 +725,7 @@ def db_apply(slug: str, body: DbApplyBody) -> dict:
             keywords=storage.get_meta("keywords", ""),
             search_mode=storage.get_meta("search_mode", "keywords"),
             semantic=storage.get_meta("semantic_prompt", ""),
+            simple_search=storage.get_meta("simple_search", "0") == "1",
             ai_term_count=int(storage.get_meta("ai_term_count", "10")))
         keywords = _resolve_keywords(settings, storage)
         engine = PgEngine(PgConnectionParams.from_dict(body.dict()), keywords)
@@ -602,8 +737,11 @@ def db_apply(slug: str, body: DbApplyBody) -> dict:
                 truncate_rows=max(0, min(int(body.truncate_rows), 1000000)))
         except PgError as exc:
             storage.finish_session(session_id, "error", {"error": str(exc)})
+            log.error("применение БД: проект=%s, база=%s, ошибка: %s", slug, body.dbname, exc)
             raise HTTPException(400, str(exc)) from exc
         storage.finish_session(session_id, "done" if not result["errors"] else "error", result)
+        log.info("применение БД: проект=%s, итерация=%d, шагов=%d, ошибок=%d",
+                 slug, session_id, len(result["steps"]), len(result["errors"]))
         return {"session_id": session_id, **result}
     finally:
         storage.close()
@@ -619,8 +757,11 @@ def db_restore(slug: str, body: DbConnectionBody) -> dict:
             result = engine.restore(storage)
         except PgError as exc:
             storage.finish_session(session_id, "error", {"error": str(exc)})
+            log.error("восстановление БД: проект=%s, ошибка: %s", slug, exc)
             raise HTTPException(400, str(exc)) from exc
         storage.finish_session(session_id, "done" if not result["errors"] else "error", result)
+        log.info("восстановление БД: проект=%s, итерация=%d, объектов=%d, ошибок=%d",
+                 slug, session_id, result.get("restored", 0), len(result["errors"]))
         return {"session_id": session_id, **result}
     finally:
         storage.close()
@@ -682,6 +823,8 @@ def download_report(slug: str) -> Response:
     finally:
         storage.close()
     content = report_bytes(project, sessions, changes)
+    log.info("отчёт: проект=%s, итераций=%d, записей=%d, байт=%d",
+             slug, len(sessions), len(changes), len(content))
     # имя файла может быть кириллическим (слаг проекта) — заголовки только
     # latin-1, поэтому ASCII-вариант плюс UTF-8 форма по RFC 5987
     ascii_slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", slug).strip("-") or "project"

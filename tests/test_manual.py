@@ -48,7 +48,8 @@ def test_literal_replace_records_changed_lines(tmp_path, fake_storage):
     assert result == {"applied_files": 1, "applied_replacements": 3,
                       "applied_changes": 3, "errors": []}
     assert (tmp_path / "a.py").read_text("utf-8") == PY.replace("клиент", "Заказчик").replace("Клиент", "Заказчик")
-    assert fake_storage.backups == [("a.py", PY)]
+    # бэкап хранит и сериализованный TextSource (кодировка/переносы оригинала)
+    assert [(b[0], b[1]) for b in fake_storage.backups] == [("a.py", PY)]
 
 
 def test_whole_words_and_case(tmp_path):

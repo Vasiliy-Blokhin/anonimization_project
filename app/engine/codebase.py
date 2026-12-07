@@ -27,7 +27,6 @@ SQL-строках и эндпоинтах.
 from __future__ import annotations
 
 import ast
-import fnmatch
 import os
 import re
 from dataclasses import dataclass, field
@@ -36,6 +35,7 @@ from typing import Any
 
 from ..config import MAX_FILE_SIZE_BYTES, SKIP_DIRS
 from . import textio
+from .fsignore import IgnoreMatcher
 from .identifiers import Occurrence, extract_occurrences, find_endpoints, language_for
 from .keywords import KeywordSet
 from .namer import NeutralNamer
@@ -115,60 +115,78 @@ class ScanResult:
 class CodebaseEngine:
     def __init__(self, root: str | Path, keywords: KeywordSet,
                  namer: NeutralNamer | None = None,
-                 options: ScanOptions | None = None):
+                 options: ScanOptions | None = None,
+                 exclude_dirs: list[str] | None = None,
+                 use_gitignore: bool = True):
         self.root = Path(root).resolve()
         self.keywords = keywords
         self.namer = namer or NeutralNamer()
         self.options = options or ScanOptions()
-        self._ignore_patterns: list[str] = self._read_gitignore()
+        # кэш разметки одинаковых строковых литералов (SQL, эндпоинты)
+        self._string_cache: dict[str, tuple] = {}
+        # учитывать ли .gitignore проекта при обходе (False — только
+        # SKIP_DIRS и исключённые каталоги)
+        self.use_gitignore = use_gitignore
+        # исключённые из поиска каталоги проекта: запись без «/» — имя
+        # каталога на любом уровне; с «/» — путь от корня проекта
+        # (src/gen исключает src/gen и всё внутри, но не src/gen_data)
+        self._exclude_names: set[str] = set()
+        self._exclude_paths: set[str] = set()
+        for item in exclude_dirs or []:
+            norm = item.strip().replace("\\", "/").strip("/").lower()
+            if not norm or ".." in norm.split("/"):
+                continue
+            (self._exclude_paths if "/" in norm else self._exclude_names).add(norm)
+
+    def _is_excluded_dir(self, rel_dir: str, name: str) -> bool:
+        """Каталог исключён пользователем: имя на любом уровне или путь от корня."""
+        if name.lower() in self._exclude_names:
+            return True
+        child = f"{rel_dir}/{name}".lower() if rel_dir else name.lower()
+        return child in self._exclude_paths
 
     # ---------- обход файлов ----------
 
-    def _read_gitignore(self) -> list[str]:
-        patterns: list[str] = []
-        gi = self.root / ".gitignore"
-        if gi.is_file():
-            try:
-                for line in gi.read_text(encoding="utf-8", errors="ignore").splitlines():
-                    line = line.strip()
-                    if line and not line.startswith("#"):
-                        patterns.append(line.lstrip("/").rstrip("/"))
-            except OSError:
-                pass
-        return patterns
-
-    def _is_ignored(self, rel: Path) -> bool:
-        posix = rel.as_posix()
-        if rel.name == ".gitignore":
-            return False
-        for pat in self._ignore_patterns:
-            if fnmatch.fnmatch(posix, pat) or fnmatch.fnmatch(rel.name, pat):
-                return True
-            if posix.startswith(pat + "/"):  # паттерн каталога
-                return True
-        return False
-
     def iter_files(self) -> list[Path]:
+        """Обрабатываемые файлы: без служебных каталогов (SKIP_DIRS), без
+        исключённых пользователем каталогов и — если use_gitignore — без
+        игнорируемых по .gitignore (вложенные .gitignore, отрицания «!»,
+        паттерны каталогов «dir/»).
+
+        Обход — os.scandir: атрибуты файла (размер) получаются тем же
+        системным вызовом, что и имя, без отдельного stat на каждый файл.
+        """
         files: list[Path] = []
-        for dirpath, dirnames, filenames in os.walk(self.root):
-            dirnames[:] = sorted(
-                d for d in dirnames
-                if d not in SKIP_DIRS and not self._is_ignored(Path(dirpath, d).relative_to(self.root))
-            )
-            for name in sorted(filenames):
-                p = Path(dirpath) / name
-                ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-                if ext not in TEXT_EXTENSIONS:
-                    continue
-                rel = p.relative_to(self.root)
-                if self._is_ignored(rel):
-                    continue
+        ignore = IgnoreMatcher(self.root) if self.use_gitignore else None
+
+        def walk(abs_dir: str, rel_dir: str) -> None:
+            with os.scandir(abs_dir) as it:
+                entries = sorted(it, key=lambda e: e.name)
+            for entry in entries:
                 try:
-                    if p.stat().st_size > MAX_FILE_SIZE_BYTES:
+                    if entry.is_dir(follow_symlinks=False):
+                        if (entry.name in SKIP_DIRS
+                                or self._is_excluded_dir(rel_dir, entry.name)
+                                or (ignore is not None
+                                    and ignore.check_child(rel_dir, entry.name, True))):
+                            continue
+                        walk(entry.path,
+                             f"{rel_dir}/{entry.name}" if rel_dir else entry.name)
+                        continue
+                    if ignore is not None and ignore.check_child(rel_dir, entry.name, False):
+                        continue
+                    ext = (entry.name.rsplit(".", 1)[-1].lower()
+                           if "." in entry.name else "")
+                    if ext not in TEXT_EXTENSIONS:
+                        continue
+                    if entry.stat(follow_symlinks=False).st_size > MAX_FILE_SIZE_BYTES:
                         continue
                 except OSError:
                     continue
-                files.append(rel)
+                files.append(Path(rel_dir, entry.name) if rel_dir
+                             else Path(entry.name))
+
+        walk(str(self.root), "")
         return files
 
     # ---------- планирование замен ----------
@@ -185,7 +203,9 @@ class CodebaseEngine:
         spans: list[tuple[int, int]] = []
         for node in ast.walk(tree):
             body = getattr(node, "body", None)
-            if not body:
+            # body бывает не только списком: у Lambda/IfExp это выражение
+            # (например, Subscript) — такие узлы не содержат докстрингов
+            if not isinstance(body, list) or not body:
                 continue
             first = body[0]
             if not (isinstance(first, ast.Expr)
@@ -217,19 +237,49 @@ class CodebaseEngine:
             self._plan_string(o.text, o.start, o.line, out)
 
     def _plan_string(self, text: str, base: int, line: int, out: list[Replacement]) -> None:
-        """Замены внутри строкового литерала и комментария (SQL, эндпоинты, текст)."""
+        """Замены внутри строкового литерала и комментария (SQL, эндпоинты, текст).
+
+        Одинаковые литералы (SQL-запросы, эндпоинты) повторяются в проектах
+        сотни раз — результат кэшируется по тексту, смещения одинаковые.
+        """
+        cached = self._string_cache.get(text)
+        if cached is None:
+            cached = tuple(self._plan_string_fresh(text))
+            self._string_cache[text] = cached
+        for s, e, old, new in cached:
+            out.append(Replacement("string", old, new, base + s, base + e, line))
+
+    def _plan_string_fresh(self, text: str) -> list[tuple[int, int, str, str]]:
+        """Замены внутри текста: [(начало, конец, было, стало)] без привязки к файлу."""
         spans: list[tuple[int, int, str, str]] = []  # s,e,old,new (офсеты в text)
-        covered = [False] * len(text)
+        # занятость символов: bytearray со срезами C-уровня — линейно даже
+        # на строках с десятками тысяч идентификаторов (SQL-дампы, минифицированный код)
+        covered = bytearray(len(text))
 
         def take(start: int, end: int, old: str, new: str) -> None:
             spans.append((start, end, old, new))
-            for k in range(start, end):
-                covered[k] = True
+            covered[start:end] = b"\x01" * (end - start)
+
+        def is_covered(start: int, end: int) -> bool:
+            return covered.find(1, start, end) != -1
 
         def mask_identifier(start: int, end: int) -> None:
-            """Идентификатор внутри строки маскируется как в коде (d1_name)."""
+            """Идентификатор внутри строки маскируется как в коде (d1_name).
+
+            Вхождение, встроенное в более длинный токен (цифра рядом:
+            «0заказ»), нельзя заменять нейтральным токеном — восстановление
+            отличает маски по границам целых токенов и не нашло бы «d1»
+            внутри «0d1». Такие фрагменты маскируются как текст [MASK_n] —
+            он не лексический токен и восстанавливается в любом окружении.
+            """
             seg = text[start:end]
-            masked = self.namer.segment_mask(seg, self.keywords)
+            before = text[start - 1] if start > 0 else ""
+            after = text[end] if end < len(text) else ""
+            token = self._is_token_char
+            whole = ((not before or not token(before))
+                     and (not after or not token(after)))
+            masked = (self.namer.segment_mask(seg, self.keywords) if whole
+                      else self.namer.mask_text(seg, self.keywords))
             if masked and masked != seg:
                 take(start, end, seg, masked)
 
@@ -240,38 +290,44 @@ class CodebaseEngine:
 
         # 2) идентификаторы внутри строки (SQL: SELECT customer_name FROM ...)
         for m in IDENT_IN_STRING_RE.finditer(text):
-            if not any(covered[m.start():m.end()]):
+            if not is_covered(m.start(), m.end()):
                 mask_identifier(m.start(), m.end())
 
         # 3) остаток — ключевые слова и фразы, в том числе вложенные в более
         #    длинные слова («Заказчика» -> «[MASK_1]а»)
         for s, e in self.keywords.find_hits(text):
-            if any(covered[s:e]):
+            if is_covered(s, e):
                 continue
             frag = text[s:e]
             masked = self.namer.mask_text(frag, self.keywords)
             if masked != frag:
                 take(s, e, frag, masked)
 
-        for s, e, old, new in sorted(spans):
-            out.append(Replacement("string", old, new, base + s, base + e, line))
+        return sorted(spans)
 
     def _read(self, rel: str) -> tuple[str, TextSource]:
         """Текст файла (переводы строк → «\n») и его кодировка/переносы для записи."""
         return textio.read(self.root / rel)
 
-    def _plan_file(self, rel: Path) -> FilePlan:
+    def _plan_file(self, rel: Path, payload=None) -> FilePlan:
         lang = language_for(rel.name)
-        try:
-            code, _ = self._read(rel.as_posix())
-        except (OSError, TextDecodeError):
+        if payload is None:
+            try:
+                payload = self._read(rel.as_posix())
+            except (OSError, TextDecodeError):
+                return FilePlan(rel.as_posix(), lang)
+        code = payload[0]
+        # быстрый предфильтр: ни одно слово/часть фразы не встречается в
+        # файле — тяжёлая разметка не нужна (на больших проектах пропуск
+        # большинства файлов даёт кратный выигрыш во времени)
+        if not self.keywords.may_match(code):
             return FilePlan(rel.as_posix(), lang)
         occ = extract_occurrences(code, lang)
         plan = FilePlan(rel.as_posix(), lang)
         out: list[Replacement] = []
         # докстринги: Python — литералы из ast; JS-подобные — JSDoc /** */
         doc_spans: list[tuple[int, int]] = []
-        if lang == "py":
+        if lang == "py" and ('"""' in code or "'''" in code):
             doc_spans = self._py_docstring_spans(code)
 
         def in_doc_spans(start: int, end: int) -> bool:
@@ -279,6 +335,12 @@ class CodebaseEngine:
 
         for o in occ:
             if o.kind == "identifier":
+                # вхождение, встроенное в более длинный токен (цифра рядом:
+                # «0заказ» — число 0 и имя), не заменяем: получилась бы
+                # маска «d1» внутри «0d1», которую восстановление не
+                # отличит от чужого кода (защита целых токенов)
+                if not self._whole_run_at(code, o.start, o.end - o.start):
+                    continue
                 masked = self.namer.segment_mask(o.text, self.keywords)
                 if masked and masked != o.text:
                     out.append(Replacement("identifier", o.text, masked, o.start, o.end, o.line))
@@ -286,8 +348,21 @@ class CodebaseEngine:
                 if in_doc_spans(o.start, o.end):
                     self._plan_prose(o, "docstring", out)
                 else:
-                    inner = o.text[1:-1] if len(o.text) >= 2 else o.text
-                    self._plan_string(inner, o.start + 1, o.line, out)
+                    # границы литерала: у оборванной строки нет закрывающей
+                    # кавычки — [1:-1] выбрасывал последний символ контента,
+                    # и маска вставала вплотную к чужому символу (d14 + Y),
+                    # что ломало восстановление (защита целых токенов)
+                    head = o.text[:3]
+                    if head in ('"""', "'''"):
+                        q_len, closer = 3, head
+                    elif o.text[:2] == '@"':
+                        q_len, closer = 2, '"'
+                    else:
+                        q_len, closer = 1, o.text[:1]
+                    inner = o.text[q_len:]
+                    if len(inner) >= len(closer) and inner.endswith(closer):
+                        inner = inner[:len(inner) - len(closer)]
+                    self._plan_string(inner, o.start + q_len, o.line, out)
             elif o.kind == "comment":
                 if in_doc_spans(o.start, o.end):
                     # Python: докстринг приходит как блочный «комментарий» """ """
@@ -307,14 +382,42 @@ class CodebaseEngine:
         plan.replacements = clean
         return plan
 
-    def build_plan(self) -> ScanResult:
+    def build_plan(self, progress=None, workers: int = 8) -> ScanResult:
+        """План замен по всем файлам проекта.
+
+        Файлы читаются пулом потоков (дисковый ввод-вывод и декодирование
+        освобождают GIL — на слабом ПК задержка открытия файлов скрывается
+        конвейером), разметка идёт в главном потоке. Порядок обработки
+        детерминированный — замены консистентны между файлами.
+
+        progress(done, total, path, files_matched, replacements) — обратный
+        вызов хода сканирования (для прогресс-бара); path — текущий файл.
+        """
         result = ScanResult(root=str(self.root))
-        for rel in self.iter_files():
-            result.files_scanned += 1
-            plan = self._plan_file(rel)
-            if plan.changed:
-                result.files_matched += 1
-                result.plans.append(plan)
+        files = self.iter_files()
+        total = len(files)
+        replacements = 0
+
+        def read_one(rel: Path):
+            try:
+                return self._read(rel.as_posix())
+            except (OSError, TextDecodeError):
+                return None
+
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            for index, (rel, payload) in enumerate(zip(files, pool.map(read_one, files))):
+                if progress is not None:
+                    progress(index, total, rel.as_posix(),
+                             result.files_matched, replacements)
+                result.files_scanned += 1
+                plan = self._plan_file(rel, payload)
+                if plan.changed:
+                    result.files_matched += 1
+                    replacements += len(plan.replacements)
+                    result.plans.append(plan)
+        if progress is not None:
+            progress(total, total, "", result.files_matched, replacements)
         return result
 
     # ---------- применение и восстановление ----------
@@ -342,11 +445,14 @@ class CodebaseEngine:
             except (OSError, TextDecodeError) as exc:
                 errors.append(f"{plan.path}: чтение: {exc}")
                 continue
-            storage.save_file_backup(plan.path, original, session_id)
+            storage.save_file_backup(plan.path, original, session_id,
+                                     encoding=textio.serialize_source(source))
             new_content = self.apply_plan_to_content(original, plan)
             if new_content == original:
                 continue
             try:
+                # запись: точный режим — переводы строк не переназначаются,
+                # файл остаётся байт-в-байт таким же, кроме самих замен
                 textio.write(self.root / plan.path, new_content, source)
             except (OSError, UnicodeEncodeError) as exc:
                 errors.append(f"{plan.path}: запись: {exc}")
@@ -522,6 +628,14 @@ class CodebaseEngine:
             except (OSError, TextDecodeError) as exc:
                 errors.append(f"{path}: чтение: {exc}")
                 continue
+            # кодировка/BOM/переносы — из бэкапа оригинала: после
+            # обезличивания детектор определил бы их неправильно
+            if hasattr(storage, "get_file_backup_source"):
+                saved = storage.get_file_backup_source(path)
+                if saved:
+                    restored_source = textio.deserialize_source(saved)
+                    if restored_source is not None:
+                        source = restored_source
             original_content = content
             done_ids: list[int] = []
             # 1) все замены фрагментов файла — одним проходом (не меняют

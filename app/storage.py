@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS file_backups (
     session_id BIGINT NOT NULL,
     path TEXT NOT NULL,
     content TEXT NOT NULL,
+    encoding TEXT NOT NULL DEFAULT '',
     UNIQUE(session_id, path)
 );
 CREATE TABLE IF NOT EXISTS pg_object_backups (
@@ -113,6 +114,9 @@ class ProjectStorage:
                 # миграция: число вхождений фрагмента (связанные одинаковые значения)
                 cur.execute("ALTER TABLE changes ADD COLUMN IF NOT EXISTS "
                             "occurrences INTEGER NOT NULL DEFAULT 1")
+                # миграция: кодировка/BOM/переносы строк исходника в бэкапе
+                cur.execute("ALTER TABLE file_backups ADD COLUMN IF NOT EXISTS "
+                            "encoding TEXT NOT NULL DEFAULT ''")
 
     def close(self) -> None:
         with self._lock:
@@ -283,12 +287,18 @@ class ProjectStorage:
 
     # ---------- резервные копии ----------
 
-    def save_file_backup(self, path: str, content: str, session_id: int) -> None:
+    def save_file_backup(self, path: str, content: str, session_id: int,
+                         encoding: str = "") -> None:
+        """Резервная копия исходника. encoding — сериализованный TextSource
+        (кодировка/BOM/переносы), чтобы восстановление записало файл в его
+        исходной кодировке, а не в пере-детектированной."""
         with self._lock, self._conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO file_backups(session_id,path,content) VALUES(%s,%s,%s) "
-                "ON CONFLICT (session_id,path) DO UPDATE SET content=EXCLUDED.content",
-                (session_id, path, content))
+                "INSERT INTO file_backups(session_id,path,content,encoding) "
+                "VALUES(%s,%s,%s,%s) "
+                "ON CONFLICT (session_id,path) DO UPDATE SET "
+                "content=EXCLUDED.content, encoding=EXCLUDED.encoding",
+                (session_id, path, content, encoding))
 
     def list_file_backups(self, session_id: int | None = None) -> list[tuple[str, str]]:
         sql = "SELECT path, content FROM file_backups"
@@ -300,6 +310,16 @@ class ProjectStorage:
         with self._lock, self._conn.cursor() as cur:
             cur.execute(sql, params)
             return [(r[0], r[1]) for r in cur.fetchall()]
+
+    def get_file_backup_source(self, path: str) -> str:
+        """Сериализованный TextSource (кодировка/BOM/переносы) последнего
+        бэкапа файла; '' — нет записи (используется пере-детект)."""
+        with self._lock, self._conn.cursor() as cur:
+            cur.execute(
+                "SELECT encoding FROM file_backups WHERE path=%s "
+                "ORDER BY id DESC LIMIT 1", (path,))
+            row = cur.fetchone()
+            return row[0] if row else ""
 
     def save_pg_object_backup(self, *, session_id: int, obj_type: str,
                               schema_name: str, name: str, definition: str) -> None:

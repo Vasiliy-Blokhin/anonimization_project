@@ -23,6 +23,7 @@ from ..config import MAX_FILE_SIZE_BYTES
 from .codebase import KIND_MANUAL, KIND_MANUAL_DELETE, CodebaseEngine
 from .keywords import KeywordSet
 from .textio import TextDecodeError, encode, read, write
+from .textio import serialize_source
 
 SAMPLE_LIMIT = 30     # примеров строк на файл в предпросмотре
 SAMPLE_RADIUS = 60    # сколько символов контекста показывать вокруг замены
@@ -140,9 +141,12 @@ def _digest(text: str) -> str:
 
 
 class ManualEngine:
-    def __init__(self, root: str | Path):
+    def __init__(self, root: str | Path, exclude_dirs: list[str] | None = None,
+                 use_gitignore: bool = True):
         self.root = Path(root).resolve()
-        self._engine = CodebaseEngine(self.root, KeywordSet.parse("x"))
+        self._engine = CodebaseEngine(self.root, KeywordSet.parse("x"),
+                                      exclude_dirs=exclude_dirs,
+                                      use_gitignore=use_gitignore)
 
     # ---------- выбор файлов ----------
 
@@ -284,7 +288,8 @@ class ManualEngine:
                 errors.append(f"{mf.path}: файл изменён после предпросмотра — "
                               "проверьте правки заново")
                 continue
-            storage.save_file_backup(mf.path, original, session_id)
+            storage.save_file_backup(mf.path, original, session_id,
+                                     encoding=serialize_source(source))
             try:
                 write(target, mf.content, source)
             except (OSError, UnicodeEncodeError) as exc:

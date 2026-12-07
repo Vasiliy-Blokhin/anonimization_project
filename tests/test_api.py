@@ -132,6 +132,66 @@ def test_manual_edits_flow(client, tmp_path):
     assert res.status_code == 400 and "Некорректное" in res.json()["detail"]
 
 
+def test_exclude_dirs_flow(client, sample_repo):
+    """Исключённые каталоги: сохранение, выдача в config и списке проектов."""
+    p = _create_project(client, sample_repo)
+    slug = p["slug"]
+
+    res = client.put(f"/api/projects/{slug}/exclude-dirs",
+                     json={"dirs": ["vendor", "  src/gen/.. ", "", "vendor"]})
+    assert res.status_code == 200
+    assert res.json()["dirs"] == ["vendor", "src/gen"]  # дубли и «..» отфильтрованы
+
+    cfg = client.get(f"/api/projects/{slug}/config").json()
+    assert cfg["exclude_dirs"] == ["vendor", "src/gen"]
+
+    projects = client.get("/api/projects").json()["projects"]
+    item = next(x for x in projects if x["slug"] == slug)
+    assert item["exclude_dirs"] == ["vendor", "src/gen"]
+
+    # очистка
+    res = client.put(f"/api/projects/{slug}/exclude-dirs", json={"dirs": []})
+    assert res.json()["dirs"] == []
+    assert client.get(f"/api/projects/{slug}/config").json()["exclude_dirs"] == []
+
+
+def test_gitignore_toggle_flow(client, tmp_path):
+    """Галочка «учитывать .gitignore»: хранение, выдача, сброс — без PG-сканов."""
+    (tmp_path / ".gitignore").write_text("vendor/\n", encoding="utf-8")
+    (tmp_path / "vendor").mkdir()
+    (tmp_path / "vendor" / "v.py").write_text("order = 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("order = 2\n", encoding="utf-8")
+
+    p = _create_project(client, tmp_path)
+    slug = p["slug"]
+
+    # по умолчанию gitignore учитывается
+    cfg = client.get(f"/api/projects/{slug}/config").json()
+    assert cfg["use_gitignore"] is True
+
+    # выключаем вместе со списком исключений
+    res = client.put(f"/api/projects/{slug}/exclude-dirs",
+                     json={"dirs": [], "use_gitignore": False})
+    assert res.status_code == 200 and res.json()["use_gitignore"] is False
+    cfg = client.get(f"/api/projects/{slug}/config").json()
+    assert cfg["use_gitignore"] is False
+
+    # скан видит vendor/v.py при выключенном gitignore
+    scan = client.post(f"/api/projects/{slug}/code/scan",
+                       json={"keywords": "order"}).json()
+    got = {f["path"] for f in scan["files"]}
+    assert "vendor/v.py" in got and "b.py" in got
+
+    # включаем обратно — vendor исчезает из результатов
+    res = client.put(f"/api/projects/{slug}/exclude-dirs",
+                     json={"dirs": [], "use_gitignore": True})
+    assert res.json()["use_gitignore"] is True
+    scan = client.post(f"/api/projects/{slug}/code/scan",
+                       json={"keywords": "order"}).json()
+    got = {f["path"] for f in scan["files"]}
+    assert "vendor/v.py" not in got and "b.py" in got
+
+
 def test_code_flow_cyrillic(client, tmp_path):
     original = 'заказ_клиента = "Заказные"\n# заказного\n'
     (tmp_path / "Заказ.py").write_text(original, encoding="utf-8")

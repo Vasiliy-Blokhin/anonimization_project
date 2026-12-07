@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Обезличивание проектов</title>
   <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
-  <link rel="stylesheet" href="/static/styles.css?v=12">
+  <link rel="stylesheet" href="/static/styles.css?v=14">
 </head>
 <body>
 <header class="topbar">
@@ -51,6 +51,10 @@
         <label class="radio">
           <input type="radio" name="searchMode" value="full" id="modeFull">
           <span><b>Полноценный</b><br><small>Ключевые слова + расширение через ИИ</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="optSimpleSearch">
+          <span>Упрощённый поиск<small>только прямое соответствие: слово/сегмент совпадает с ключевым целиком; вложенные фрагменты внутри более длинных слов не ищутся — быстрее и точнее</small></span>
         </label>
         <p class="hint" id="modeAvailability"></p>
       </div>
@@ -140,6 +144,10 @@
         </div>
         <div class="row">
           <button id="btnCodeRestore" class="btn danger">Восстановить оригиналы</button>
+        </div>
+        <div id="scanProgress" class="scan-progress" style="display:none">
+          <div class="bar"><div id="scanProgressBar" class="bar-fill"></div></div>
+          <div id="scanProgressText" class="hint nowrapping"></div>
         </div>
         <div id="codeStats" class="stats"></div>
       </div>
@@ -356,6 +364,6 @@
 </main>
 
 <div id="toast" class="toast"></div>
-<script src="/static/app.js?v=13"></script>
+<script src="/static/app.js?v=15"></script>
 </body>
 </html>

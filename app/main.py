@@ -8,6 +8,9 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .api.routes import router
 from .config import WEB_DIR
+from .logging_setup import setup_logging
+
+setup_logging()
 
 app = FastAPI(
     title="Сервис обезличивания проектов",

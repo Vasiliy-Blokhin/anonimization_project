@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from dataclasses import dataclass, field
 
 # kind: identifier | string | comment | endpoint
@@ -90,12 +91,19 @@ def _scan_string(code: str, start: int, quote: str) -> int:
             depth = 1
             i += 2
             while i < n and depth:
-                if code[i] == "{":
+                ch2 = code[i]
+                if ch2 == "{":
                     depth += 1
-                elif code[i] == "}":
+                elif ch2 == "}":
                     depth -= 1
-                elif code[i] in "'\"`" and code[i] != "`":
-                    i = _scan_string(code, i, code[i])
+                elif ch2 in "'\"":
+                    # строка внутри подстановки: до парной кавычки, «\n»
+                    # или конца файла — всегда с продвижением (рекурсия на
+                    # непарной кавычке зацикливалась, не сдвигая позицию)
+                    j = i + 1
+                    while j < n and code[j] != "\n" and code[j] != ch2:
+                        j += 2 if code[j] == "\\" else 1
+                    i = j + 1 if j < n and code[j] == ch2 else j
                     continue
                 i += 1
             continue
@@ -109,75 +117,94 @@ def _scan_string(code: str, start: int, quote: str) -> int:
 
 
 def extract_occurrences(code: str, lang: str) -> list[Occurrence]:
-    """Разметить код на фрагменты: строки, комментарии, идентификаторы."""
+    """Разметить код на фрагменты: строки, комментарии, идентификаторы.
+
+    Линейная сложность по длине файла: переход к ближайшему кандидату на
+    открытие строки/комментария — регулярным поиском по первым символам
+    (без посимвольного среза остатка файла), номера строк — бинарным
+    поиском по заранее собранным началам строк.
+    """
     spec = SPECS.get(lang, SPECS["txt"])
     n = len(code)
-    masked = list(code)  # не-код заменяем пробелами (длина и \n сохраняются)
     occ: list[Occurrence] = []
+    starts = [0]
+    starts.extend(m.end() for m in re.finditer("\n", code))
 
-    # --- комментарии и строки одним проходом ---
-    i = 0
+    def line_at(pos: int) -> int:
+        return bisect_right(starts, pos)
+
     line_starts = sorted(spec.line_comments, key=len, reverse=True)
     block_openers = sorted(spec.block_comments, key=lambda p: len(p[0]), reverse=True)
     quote_openers = sorted(spec.quotes, key=len, reverse=True)
 
-    while i < n:
-        rest = code[i:]
-        matched = False
-        for opener in line_starts:
-            if rest.startswith(opener):
-                end = code.find("\n", i)
-                end = n - 1 if end == -1 else end - 1
-                occ.append(Occurrence("comment", i, end + 1, code[i:end + 1], _line_of(code, i)))
-                for k in range(i, end + 1):
-                    if masked[k] != "\n":
-                        masked[k] = " "
-                i = end + 1
-                matched = True
-                break
-        if matched:
-            continue
-        for opener, closer in block_openers:
-            if rest.startswith(opener):
-                depth = 1
-                j = i + len(opener)
-                while j < n and depth:
-                    if code.startswith(opener, j) and opener != closer:
-                        depth += 1
-                        j += len(opener)
-                        continue
-                    if code.startswith(closer, j):
-                        depth -= 1
-                        j += len(closer)
-                        continue
-                    j += 1
-                occ.append(Occurrence("comment", i, j, code[i:j], _line_of(code, i)))
-                for k in range(i, min(j, n)):
-                    if masked[k] != "\n":
-                        masked[k] = " "
-                i = j
-                matched = True
-                break
-        if matched:
-            continue
-        for opener in quote_openers:
-            if rest.startswith(opener):
-                end_close = _scan_string(code, i, opener)
-                j = end_close + 1
-                occ.append(Occurrence("string", i, j, code[i:j], _line_of(code, i)))
-                for k in range(i, min(j, n)):
-                    if masked[k] != "\n":
-                        masked[k] = " "
-                i = j
-                matched = True
-                break
-        if not matched:
-            i += 1
+    # первый символ любого открывателя — прыжки между кандидатами
+    first_chars = sorted({o[0] for o in spec.line_comments}
+                         | {o[0] for o, _ in spec.block_comments}
+                         | {q[0] for q in spec.quotes})
+    jump = (re.compile("[" + "".join(re.escape(c) for c in first_chars) + "]")
+            if first_chars else None)
 
-    clean = "".join(masked)
+    parts: list[str] = []   # «чистый» код: фрагменты кода + пробелы на месте строк/комментариев
+    last = 0               # конец последнего найденного комментария/строки
+    if jump is not None:
+        i = 0
+        while i < n:
+            m = jump.search(code, i)
+            if m is None:
+                break
+            i = m.start()
+            matched = False
+            for opener in line_starts:
+                if code.startswith(opener, i):
+                    end = code.find("\n", i)
+                    end = n - 1 if end == -1 else end - 1
+                    occ.append(Occurrence("comment", i, end + 1, code[i:end + 1], line_at(i)))
+                    parts.append(code[last:i])
+                    parts.append(" " * (end + 1 - i))
+                    last = i = end + 1
+                    matched = True
+                    break
+            if matched:
+                continue
+            for opener, closer in block_openers:
+                if code.startswith(opener, i):
+                    depth = 1
+                    j = i + len(opener)
+                    while j < n and depth:
+                        if code.startswith(opener, j) and opener != closer:
+                            depth += 1
+                            j += len(opener)
+                            continue
+                        if code.startswith(closer, j):
+                            depth -= 1
+                            j += len(closer)
+                            continue
+                        j += 1
+                    occ.append(Occurrence("comment", i, j, code[i:j], line_at(i)))
+                    parts.append(code[last:i])
+                    parts.append(" " * (j - i))
+                    last = i = j
+                    matched = True
+                    break
+            if matched:
+                continue
+            for opener in quote_openers:
+                if code.startswith(opener, i):
+                    j = _scan_string(code, i, opener) + 1
+                    occ.append(Occurrence("string", i, j, code[i:j], line_at(i)))
+                    parts.append(code[last:i])
+                    parts.append(" " * (j - i))
+                    last = i = j
+                    matched = True
+                    break
+            if not matched:
+                i += 1
+
+    parts.append(code[last:])
+    clean = "".join(parts)
     # --- идентификаторы по «чистому» коду ---
     for m in IDENT_RE.finditer(clean):
-        occ.append(Occurrence("identifier", m.start(), m.end(), m.group(0), _line_of(code, m.start())))
+        occ.append(Occurrence("identifier", m.start(), m.end(), m.group(0), line_at(m.start())))
 
     occ.sort(key=lambda o: (o.start, 0 if o.kind != "identifier" else 1))
     return occ
